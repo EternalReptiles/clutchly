@@ -224,6 +224,11 @@ date), ranges, the latest good-egg count against the clutch size, when eggs were
 `017_incubation.sql`; a table new to a phone's cache is loaded in full on its next sync). Logic in `lib/incubation.ts`
 (`tests/incubation.test.js`), screen in `lib/IncubationLog.tsx` (`tests/incubation.e2e.js`).
 
+Day counter: `incubationDay`/`dayText` in `lib/logic.ts` (lay day = day 0, "of ~N" from the species' lay-to-hatch
+figure; nothing for live-bearers, after hatch or for a future lay date). Shown large at the top of the pairing, on the
+Pairings list, and in an **Incubating** section on Overview (`overview().incubating`, closest to hatch first;
+`tests/overview.test.js`).
+
 ## QR labels
 Animals tab > Labels (or Print label on an animal) prints labels for tubs and enclosures: a QR code with the animal's
 name, morph, species, sex and hatch date. Sizes (`lib/labels.ts`, exact millimetres so they print at 100%): A4 sheets

@@ -23,6 +23,12 @@ ok(o.attention.some(x => x.pairingId === 'p3' && /estimated hatch was \d+d ago/.
 ok(o.later.length === 1 && /Pairing season starts · Carpet/.test(o.later[0].text), 'pairing season within the month', o.later);
 ok(JSON.stringify(o.last7) === '{"fed":0,"refused":1,"sheds":1,"weights":1}', 'last 7 days counts', o.last7);
 ok(o.week.lays === 1 && o.week.hatches === 1, 'week totals');
+// Incubating: clutches laid and not hatched, with the day counter (lay day = day 0; carpets ~55 days to hatch).
+ok(o.incubating.map(x => `${x.pairing.id}:${x.day}/${x.of}`).join() === 'p3:60/55,p1:50/55', 'incubating clutches, closest to hatch first', o.incubating);
+ok(L.dayText({ day: 50, of: 55 }) === 'Day 50 of ~55' && L.dayText({ day: 0, of: 55 }) === 'Laid today', 'day text');
+ok(L.incubationDay({ locks: [], laid: d(-3), hatched: d(-1) }, { species: 'Carpet' }, t) === null, 'hatched: no counter');
+ok(L.incubationDay({ locks: [], laid: d(2) }, { species: 'Carpet' }, t) === null, 'lay date in the future: no counter');
+ok(L.incubationDay({ locks: [], laid: d(-3) }, { species: 'Blue-tongue skink' }, t) === null, 'live-bearers: no counter');
 const paused = O.overview(animals, events, [], [{ species: 'Carpet', pause_from: d(-3).slice(5), pause_to: d(3).slice(5) }], t);
 ok(paused.dueNow.length === 0 && paused.days[3].items.some(i => i.text === 'Feeding starts again · Carpet'), 'feeding pause: nothing due, restart shown', paused.days[3]);
 // Next stage for a pairing (fixed reference figures; carpet 49 ovulation-to-lay, 25 pre-lay-to-lay, 55 lay-to-hatch)

@@ -33,7 +33,7 @@ export function IncubationLog({ id, p, setP }: { id: string; p: Pairing; setP: (
   const range = (x: [number, number] | null, unit: string) => x ? (x[0] === x[1] ? `${x[0]}${unit}` : `${x[0]}–${x[1]}${unit}`) : null;
 
   return (<View style={[s.card, { marginTop: 14 }]} accessibilityLabel="Incubation">
-    <Text style={s.h}>Incubation{sm.day !== null ? ` · day ${sm.day}` : ''}</Text>
+    <Text style={s.h}>Incubation{sm.day !== null && sm.day >= 0 ? ` · day ${sm.day}` : ''}</Text>
     <Text style={s.mu}>{[sm.readings ? `${sm.readings} reading${sm.readings === 1 ? '' : 's'}` : 'No readings yet', range(sm.temp, ' °C'), range(sm.humidity, '%'),
       sm.eggsGood !== null && `${sm.eggsGood}${p.clutch ? ` of ${p.clutch}` : ''} eggs good`,
       sm.sinceChecked !== null && (sm.sinceChecked === 0 ? 'checked today' : `last checked ${sm.sinceChecked} day${sm.sinceChecked === 1 ? '' : 's'} ago`)].filter(Boolean).join(' · ')}</Text>

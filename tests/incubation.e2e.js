@@ -57,6 +57,17 @@ const SP = process.argv[2];
     await until(async () => { const r = await api.from('incubation_logs').select('temp,humidity,eggs_good,note'); return r.data?.length === 3 && r.data.some(x => Number(x.temp) === 33 && x.eggs_good === 9); }, 15000, 'not on server');
     await until(async () => { const r = await api.from('pairings').select('incubator,target_temp'); return r.data?.[0]?.incubator === 'Top shelf' && Number(r.data[0].target_temp) === 31.5; }, 15000, 'incubator/target not saved');
   });
+  await step('day counter: top of the pairing, Pairings list and Overview', async () => {
+    const top = pg.getByLabel('Incubation day', { exact: true }).and(live).filter({ visible: true }).first();
+    await top.getByText('Day 20', { exact: true }).waitFor(); await top.getByText(/of incubation · about 55 days to hatch · hatch ~ .+ \(in 35 days\)/).waitFor();
+    await top.screenshot({ path: `${SP}/ic-b-counter.png` });
+    await back(); await T('Day 20 of ~55', { exact: true }).waitFor();
+    await tab('Overview'); await T('Incubating', { exact: true }).waitFor();
+    const row = pg.getByRole('button', { name: 'Incubating IC-F × IC-M' }).and(live).first();
+    await row.getByText('Day 20 of ~55').waitFor(); await row.getByText(/^Top shelf · 10 eggs · hatch ~ .+ \(35 days\)$/).waitFor();
+    await row.screenshot({ path: `${SP}/ic-c-overview.png` });
+    await row.click(); await L('Eggs laid').waitFor({ timeout: 8000 });   // the row opens the pairing (the next step starts there)
+  });
   await step('still there after leaving and coming back; delete one', async () => {
     await back(); await T('IC-F × IC-M').click(); await T(/^3 readings/).waitFor({ timeout: 8000 });
     if (await L('Incubator').inputValue() !== 'Top shelf') throw new Error('incubator lost');
@@ -65,6 +76,9 @@ const SP = process.argv[2];
   });
   await step('stops counting at hatch', async () => {
     await L('Hatched').fill(iso(1)); await T('Incubation · day 19').waitFor(); await B('Save').click();
+    await until(async () => !(await pg.getByLabel('Incubation day', { exact: true }).and(live).filter({ visible: true }).count()), 5000, 'counter still shown');
+    await back(); if (await T('Incubating', { exact: true }).count()) throw new Error('still on Overview');
+    await tab('Pairings'); await T('IC-F × IC-M').waitFor(); if (await T(/^Day \d+ of/).count()) throw new Error('counter still in list');
   });
   await step('cleanup: delete account', async () => { await api.rpc('delete_my_account'); });
   console.log(logs.filter(l => !/^DIALOG: (Delete|Nothing)/.test(l)).join('\n')); console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); await b.close(); process.exit(fails ? 1 : 0);

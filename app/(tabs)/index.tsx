@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { FALLBACK, today, diffDays, fmt, fmtDay } from '../../lib/logic';
+import { FALLBACK, dayText, today, diffDays, fmt, fmtDay } from '../../lib/logic';
 import { speciesInfo, words } from '../../lib/species';
 import { overview } from '../../lib/overview';
 import { EmptyState, Greeting, Loading } from '../../lib/Brand';
@@ -80,6 +80,14 @@ export default function Overview() {
         <Card>{o.attention.map((x, i) => <Pressable key={i} onPress={() => go(x)} accessibilityRole="button" style={{ paddingVertical: 4 }}>
           <Text style={{ color: C.bad }}>{x.text}</Text></Pressable>)}</Card></>}
 
+      {o.incubating.length > 0 && <><Section t="Incubating" />
+        <Card>{o.incubating.map((x, i) => <Pressable key={x.pairing.id} onPress={() => go({ pairingId: x.pairing.id })} accessibilityRole="button" accessibilityLabel={`Incubating ${pairName(x.female, x.male)}`}
+          style={{ paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: C.bd }}>
+          <View style={s.row}><Text style={[s.h, { flex: 1, marginBottom: 0 }]}>{pairName(x.female, x.male)}</Text>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>{dayText(x)}</Text></View>
+          <Text style={s.mu}>{[x.pairing.incubator, x.pairing.clutch ? `${x.pairing.clutch} eggs` : null, x.hatch ? hatchIn(x.hatch, t) : null].filter(Boolean).join(' · ')}</Text>
+        </Pressable>)}</Card></>}
+
       <Section t="Next 7 days" />
       <Card>{o.days.map(d => <View key={d.date} style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.bd }}>
         <Text style={{ fontWeight: '700', color: C.ink }}>{fmtDay(d.date)}</Text>
@@ -99,6 +107,7 @@ export default function Overview() {
   </ScrollView>);
 }
 
+const hatchIn = (h: string, t: string) => { const n = diffDays(h, t); return n > 1 ? `hatch ~ ${fmt(h)} (${n} days)` : n === 1 ? 'hatch due tomorrow' : n === 0 ? 'hatch due today' : `hatch was due ${fmt(h)}`; };
 const Section = ({ t }: { t: string }) => <Text style={[s.h, { marginTop: 16, marginBottom: 4 }]} accessibilityRole="header">{t}</Text>;
 function Stat({ n, l }: { n: number; l: string }) {
   return (<View style={{ flex: 1, borderWidth: 1, borderColor: C.bd, borderRadius: 10, backgroundColor: C.card, padding: 8 }} accessibilityLabel={`${n} ${l}`}>
