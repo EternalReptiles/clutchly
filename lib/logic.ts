@@ -91,6 +91,15 @@ export function estimates(p: Pairing, s: Season): { prelay: string | null; lay: 
     : p.ovulation && ovul ? addDays(p.ovulation, ovul) : null);
   return { prelay: estPrelay, lay, hatch: repro === 'live' ? null : p.hatched || (p.laid && hatch ? addDays(p.laid, hatch) : null) };
 }
+/** Day of incubation for a clutch still in the incubator (lay day = day 0), and the expected total days to hatch.
+ *  Null for live-bearers, before the lay, once hatched, or if the lay date is in the future. */
+export function incubationDay(p: Pairing, s: Season, t: string): { day: number; of: number | null; hatch: string | null } | null {
+  if (!p.laid || p.hatched || p.laid > t || speciesInfo(s.species).repro === 'live') return null;
+  const hatch = estimates(p, s).hatch;
+  return { day: diffDays(t, p.laid), of: hatch ? diffDays(hatch, p.laid) : null, hatch };
+}
+/** "Day 23 of ~55", or "Laid today". */
+export const dayText = (x: { day: number; of: number | null }) => x.day === 0 ? 'Laid today' : `Day ${x.day}${x.of ? ` of ~${x.of}` : ''}`;
 /** The next stage still to happen and its expected date, e.g. after ovulation: { key: 'prelay_shed', date }. */
 export function nextStage(p: Pairing, s: Season): { key: 'prelay_shed' | 'laid' | 'hatched'; date: string } | null {
   const e = estimates(p, s);

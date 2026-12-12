@@ -1,6 +1,6 @@
 // The Overview tab: what's due now, the next 7 days day by day, things that need a look, and the last 7 days.
 // Pure (unit-tested in tests/overview.test.js); works from the local store, so it works offline.
-import { addDays, diffDays, estimates, feedHold, isPaused, nextFeed, seasonFor, type Animal, type FeedHold, type Pairing, type Season } from './logic';
+import { addDays, diffDays, estimates, feedHold, incubationDay, isPaused, nextFeed, seasonFor, type Animal, type FeedHold, type Pairing, type Season } from './logic';
 
 export type Ev = { animal_id: string; kind: string; on_date: string; ok: boolean | null; created_at?: string };
 export type DayItem =
@@ -13,6 +13,7 @@ export type Overview = {
   days: { date: string; items: DayItem[] }[];
   attention: { text: string; animalId?: string; pairingId?: string }[];
   later: { text: string; date: string }[];
+  incubating: { pairing: Pairing; female?: Animal; male?: Animal; day: number; of: number | null; hatch: string | null }[];   // clutches laid, not yet hatched
   week: { feeds: number; lays: number; hatches: number };
   last7: { fed: number; refused: number; sheds: number; weights: number };
 };
@@ -73,6 +74,10 @@ export function overview(animals: Animal[], events: Ev[], pairings: Pairing[], s
       attention.push({ text: `${who}: estimated hatch ${o.e.hatch === t ? 'is today' : `was ${diffDays(t, o.e.hatch)}d ago`}`, pairingId: o.p.id });
   }
 
+  // Clutches in the incubator, closest to hatching first.
+  const incubating = open.flatMap(o => { const x = incubationDay(o.p, seasonFor(seasons, o.female!.species), t); return x ? [{ pairing: o.p, female: o.female, male: o.male, ...x }] : []; })
+    .sort((a, b) => (a.hatch ?? '9999').localeCompare(b.hatch ?? '9999') || b.day - a.day);
+
   // Further ahead: pairing season within a month.
   const later: Overview['later'] = [];
   for (const sp of species) {
@@ -84,7 +89,7 @@ export function overview(animals: Animal[], events: Ev[], pairings: Pairing[], s
   const since = addDays(t, -6);
   const recent = events.filter(e => e.on_date >= since && e.on_date <= t && byId.has(e.animal_id));
   return {
-    dueNow, held, days, attention, later: later.sort((a, b) => a.date.localeCompare(b.date)),
+    dueNow, held, days, attention, incubating, later: later.sort((a, b) => a.date.localeCompare(b.date)),
     week: { feeds: dueNow.length + days.reduce((s, d) => s + d.items.reduce((n, it) => n + (it.kind === 'feed' ? it.animals.length : 0), 0), 0),
       lays: days.reduce((s, d) => s + d.items.filter(i => i.kind === 'lay').length, 0),
       hatches: days.reduce((s, d) => s + d.items.filter(i => i.kind === 'hatch').length, 0) },

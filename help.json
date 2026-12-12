@@ -47,6 +47,10 @@
           "a": "Once a pairing has an eggs-laid date, its page shows **Incubation**: set the incubator and target temperature, then add readings (temperature, humidity, good eggs and a note). Readings more than 1 °C from the target show in red."
         },
         {
+          "q": "Does it count the days of incubation?",
+          "a": "Yes. Once you save an eggs-laid date, the pairing shows **Day 20** (the lay day is day 0) with about how many days are left to hatch. The day also shows on the Pairings list and under **Incubating** on Overview, closest to hatch first. It stops once you enter a hatch date."
+        },
+        {
           "q": "How do I add the hatchlings?",
           "a": "When the pairing has a hatch date, tap **Create hatchlings**, enter the clutch size and how many to add, and choose an ID pattern. They're added as animals linked to both parents."
         },

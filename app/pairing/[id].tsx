@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCollection } from '../../lib/derived';
 import { insert, remove, update } from '../../lib/store';
-import { Pairing, diffDays, fmt, nextStage, pairStatus, seasonFor, today } from '../../lib/logic';
+import { Pairing, diffDays, fmt, incubationDay, nextStage, pairStatus, seasonFor, today } from '../../lib/logic';
 import { Repro, speciesInfo, words } from '../../lib/species';
 import { Btn, C, Chips, DateField, Input, Label, confirm, notify, s } from '../../lib/ui';
 import { HatchlingDialog } from '../../lib/HatchlingDialog';
@@ -52,6 +52,8 @@ export default function PairingScreen() {
   // The next stage still to come, with its expected date (e.g. after ovulation: the pre-lay shed).
   const next = nextStage(p, seasonFor(cfg, female?.species || 'Other'));
   const nextName = next ? (next.key === 'prelay_shed' ? 'pre-lay shed' : next.key === 'laid' ? w.est.replace('estimated ', '') : 'hatch') : '';
+  // Clutch in the incubator: the day counter shown at the top (from the saved lay date).
+  const inc = isNew || !stored ? null : incubationDay(stored as Pairing, seasonFor(cfg, female?.species || 'Other'), today());
   const estText = next ? ` · ${nextName} expected ${fmt(next.date)}` : '';
   const inDays = (d: string) => { const n = diffDays(d, today()); return n > 1 ? `in ${n} days` : n === 1 ? 'tomorrow' : n === 0 ? 'today' : `${-n} days ago`; };
   const females = pick('Female'), males = pick('Male'); const [scanning, setScanning] = useState(false);
@@ -72,6 +74,10 @@ export default function PairingScreen() {
     {isNew && <DateField label="Introduced" value={p.intro} onChange={v => setP({ ...p, intro: v })} optional />}
     {female && male && <View style={[s.card, { marginTop: 12 }]}>
       <MorphCalculator title="Morph calculator" lib={geneLib} mother={femaleGenes} father={maleGenes} motherName={female.name} fatherName={male.name} /></View>}
+    {!isNew && inc && <View style={[s.card, { marginTop: 12, alignItems: 'center' }]} accessibilityLabel="Incubation day">
+      <Text style={{ fontSize: 30, fontWeight: '800', color: C.ink }}>{inc.day === 0 ? 'Day 0' : `Day ${inc.day}`}</Text>
+      <Text style={[s.mu, { textAlign: 'center' }]}>{[inc.day === 0 ? 'laid today' : 'of incubation', inc.of ? `about ${inc.of} days to hatch` : null,
+        inc.hatch ? (inc.hatch < today() ? `hatch was due ${fmt(inc.hatch)}` : `hatch ~ ${fmt(inc.hatch)} (${inDays(inc.hatch)})`) : null].filter(Boolean).join(' · ')}</Text></View>}
     {!isNew && <><Text style={[s.h, { marginTop: 14 }]}>{pairStatus(p, female?.species)}{estText}</Text>
       <Text style={[s.h, { marginTop: 14 }]}>{w.locks} ({p.locks?.length || 0})</Text>
       <View style={[s.row, { alignItems: 'flex-end' }]}><View style={{ flex: 1 }}><DateField label={`${w.lock[0].toUpperCase()}${w.lock.slice(1)} date`} value={lockDay} onChange={v => setLockDay(v || today())} /></View>
