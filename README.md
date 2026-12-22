@@ -204,6 +204,14 @@ animal screen, Bulk add), and come back to the link to see whether it was approv
 - Tests: with "Confirm email" on, pass `SUPABASE_SECRET_KEY` (tests only) so `tests/signup.mjs` creates confirmed
   accounts; `tests/transfer.test.mjs` (71 checks) and `tests/handover.e2e.js`.
 
+## Buyer record (PDF)
+For a buyer who doesn't use the app: "Buyer record (PDF)" on an animal's page (`lib/SaleRecordCard.tsx`) makes an A4
+record with the animal's details, genes, parents, cover photo, the seller's licence details, the buyer's (typed in,
+filled from an accepted handover, or left as lines to write on), date of sale, price, optional notes and the whole
+feeding, shed and weight history. Built by `buildRecord` in `lib/saleRecord.ts`; the web app draws it with jsPDF
+(`lib/saleRecordPdf.web.ts`) and shares it (`lib/pdfShare.ts`, also used by labels), phones print `recordHtml` with
+expo-print. It doesn't change the animal's status. Tests: `tests/saleRecord.test.mjs` (see its header).
+
 ## Wildlife licences
 Account > Wildlife licence saves the user's licence once (full name, number, state, class, expiry, address, phone;
 table `licences`, private to its owner). Every handover swaps them: the seller needs full name, licence number and
