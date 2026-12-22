@@ -64,6 +64,8 @@ export function Handover({ animalId, name, onAccepted }: { animalId: string; nam
     </View>}
     <View style={[s.card, { marginTop: 14 }]} accessibilityLabel="Hand over to buyer">
     <Text style={s.h}>Hand over to buyer</Text>
+    {live?.batch && <Text style={{ color: C.ink, marginTop: 4, textDecorationLine: 'underline' }} accessibilityRole="link" onPress={() => r.push(`/handover?batch=${live.batch}`)}>
+      Part of a bulk link. Open it to share or approve them together.</Text>}
     {t?.accepted_at ? <>
         <Text style={{ color: C.ink, marginTop: 4 }}>Handed over on {fmt(t.accepted_at.slice(0, 10))}. The buyer has their own copy; this one is marked Sold.</Text>
         {t.buyer_licence ? <><Text style={[s.mu, { marginTop: 6 }]}>Buyer</Text><Details l={t.buyer_licence} /></>

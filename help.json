@@ -81,6 +81,10 @@
           "a": "On the animal's page tap **Make a handover link** and send the link to your buyer by text or private message. They open it and ask for the animal; you get a card on **Overview** and on the animal's page with their name, wildlife licence and address. Tap **Approve** and they get their own copy with its history, genes and photos, your licence details go to them, and your animal is marked Sold. Tap **Decline** if it isn't your buyer."
         },
         {
+          "q": "Can I hand over several animals to one buyer at once?",
+          "a": "Yes. On the **Animals** tab tap **Hand over**, pick the animals (search or filter by species, or **Select all shown**) and tap **Make one link**. Send the buyer that link: they see every animal and ask for them all at once. You get one card on **Overview** with their name, licence and address; tap **Approve** and each animal goes to their collection with its history, genes and photos, and yours are marked Sold. Your open bulk links are listed under **Hand over**."
+        },
+        {
           "q": "My buyer doesn't use Clutchly. Can I give them a record?",
           "a": "Yes. On the animal's page tap **Make buyer record** under **Buyer record (PDF)**. You can add the buyer's name, licence number and address, the date of sale and a price, or leave them empty and the PDF has lines to write them in. It has the animal's details, genes, parents, photo, your licence details and its whole feeding, shed and weight history. From the home-screen app it opens the share sheet, so you can print, save or send it. It doesn't mark the animal Sold; change its status yourself."
         },

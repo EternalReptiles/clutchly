@@ -16,6 +16,12 @@ import { goPro } from '../../lib/goPro';
 import { PENDING_KEY, awaitingApproval, type Transfer } from '../../lib/transfers';
 import { PENDING_ANIMAL_KEY } from '../../lib/labels';
 
+// Requests waiting for approval: one card per bulk link (its animals together), one per single link.
+const requestCards = (ts: Transfer[]) => {
+  const by = new Map<string, { key: string; batch: string | null; items: Transfer[] }>();
+  for (const t of ts) { const k = t.batch ? `b:${t.batch}` : t.code; (by.get(k) ?? by.set(k, { key: k, batch: t.batch ?? null, items: [] }).get(k)!).items.push(t); }
+  return [...by.values()];
+};
 const PROMPT_KEY = 'clutchly.pushPromptDismissed';
 export default function Overview() {
   const r = useRouter(); const { ready, animals, seasons, events, pairings } = useCollection();
@@ -51,9 +57,9 @@ export default function Overview() {
     {cfg && cfg.length === 0 ? <Card onPress={() => r.navigate('/settings')}>
       <Text style={s.h}>Set up your routine</Text>
       <Text style={s.mu}>Add your feeding pause, pairing dates and feed intervals for each species on the Season tab. Until then, feeds are due every {FALLBACK.female_every} days for females and {FALLBACK.male_every} for males. Tap to start.</Text></Card> : null}
-    {requests.map(t => <Card key={t.code} onPress={() => t.animal_id && r.push(`/animal/${t.animal_id}`)}>
+    {requestCards(requests).map(x => <Card key={x.key} onPress={() => x.batch ? r.push(`/handover?batch=${x.batch}`) : x.items[0].animal_id && r.push(`/animal/${x.items[0].animal_id}`)}>
       <Text style={s.h}>Handover waiting for you</Text>
-      <Text style={{ color: C.ink }}>{t.buyer_licence?.full_name ?? 'A buyer'} has asked for {t.animal_name ?? 'an animal'}. Tap to check their details and approve.</Text></Card>)}
+      <Text style={{ color: C.ink }}>{x.items[0].buyer_licence?.full_name ?? 'A buyer'} has asked for {x.items.length > 1 ? `${x.items.length} animals` : x.items[0].animal_name ?? 'an animal'}. Tap to check their details and approve.</Text></Card>)}
     {askPush && rows.length > 0 ? <Card>
       <Text style={s.h}>Morning reminders?</Text>
       <Text style={s.mu}>Get one notification a morning with how many animals are due, and a heads-up before lays and pairing season.</Text>

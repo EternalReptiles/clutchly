@@ -12,7 +12,7 @@ export type Licence = { full_name?: string | null; licence_no?: string | null; r
 export type Transfer = { code: string; animal_id: string | null; new_animal_id: string | null; seller_id: string | null; accepted_by: string | null;
   requested_by: string | null; requested_at: string | null;
   from_name: string | null; include_notes: boolean; share_seller_licence: boolean; animal_name: string | null; species: string | null;
-  created_at: string; expires_at: string; accepted_at: string | null; seller_licence: Licence | null; buyer_licence: Licence | null };
+  created_at: string; expires_at: string; accepted_at: string | null; seller_licence: Licence | null; buyer_licence: Licence | null; batch?: string | null };
 export type Preview = { code: string; from_name: string | null; expires_at: string; accepted: boolean; mine: boolean;
   name: string; species: string; sex: string; dob: string | null; feeds: number; sheds: number; weights: number;
   genes: { name: string; state: string; het_pct: number | null }[]; seller_licence: boolean;
@@ -74,7 +74,63 @@ export async function awaitingApproval(): Promise<Transfer[]> {
   return r.error ? [] : r.data as Transfer[];
 }
 
+// Bulk handover (migration 027): one link for several animals. Each animal still has its own handover underneath;
+// the link's code is the batch code. Approving approves each one (through the Edge Function, so photos copy too).
+export type BatchItem = Preview & { code: string };
+export type BatchPreview = { code: string; from_name: string | null; expires_at: string; mine: boolean; items: BatchItem[] };
+export async function createBatch(animalIds: string[], fromName: string, includeNotes: boolean) {
+  const r = await supabase.rpc('create_transfer_batch', { p_animals: animalIds, p_from_name: fromName, p_include_notes: includeNotes });
+  if (r.error) throw new Error(friendly(r.error.message));
+  return r.data as string;
+}
+export async function batchPreview(code: string): Promise<BatchPreview | null> {
+  const r = await supabase.rpc('batch_preview', { p_code: code });
+  if (r.error) throw new Error(friendly(r.error.message));
+  return r.data as BatchPreview | null;
+}
+/** Buyer: ask for every animal still waiting in the batch. Returns how many. */
+export async function requestBatch(code: string) {
+  const r = await supabase.rpc('request_batch', { p_code: code });
+  if (r.error) throw new Error(friendly(r.error.message));
+  return r.data as number;
+}
+const batchCall = (fn: string, who: 'buyer' | 'seller' = 'buyer') => async (code: string) => {
+  const r = await supabase.rpc(fn, { p_code: code }); if (r.error) throw new Error(friendly(r.error.message, who));
+};
+export const withdrawBatch = batchCall('withdraw_batch');
+export const declineBatch = batchCall('decline_batch', 'seller');
+export const cancelBatch = batchCall('cancel_batch', 'seller');
+/** Seller: the handovers in one of their batches (any state), by animal name. Undefined when offline. */
+export async function batchTransfers(code: string): Promise<Transfer[] | undefined> {
+  const r = await supabase.from('transfers').select('*').eq('batch', cleanCode(code)).order('animal_name');
+  return r.error ? undefined : r.data as Transfer[];
+}
+/** Seller: their bulk links not yet fully handed over, newest first: { batch, items }. */
+export async function openBatches(): Promise<{ batch: string; items: Transfer[] }[]> {
+  const { data: s } = await supabase.auth.getSession(); const uid = s.session?.user.id; if (!uid) return [];
+  const r = await supabase.from('transfers').select('*').eq('seller_id', uid).not('batch', 'is', null).gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false });
+  if (r.error) return [];
+  const by = new Map<string, Transfer[]>();
+  for (const t of r.data as Transfer[]) (by.get(t.batch!) ?? by.set(t.batch!, []).get(t.batch!)!).push(t);
+  return [...by].filter(([, items]) => items.some(t => !t.accepted_at)).map(([batch, items]) => ({ batch, items }));
+}
+/** Seller: approve every requested handover in the batch, one by one. Stops at the first one the server refuses. */
+export async function approveBatch(items: Transfer[], onProgress?: (done: number) => void) {
+  let done = 0, photos = 0, photosFailed = 0; let error: string | null = null;
+  for (const t of items.filter(x => x.requested_by && !x.accepted_at)) {
+    try { const x = await approveTransfer(t.code); photos += x.photos; photosFailed += x.photos_failed; onProgress?.(++done); }
+    catch (e: any) { error = `${t.animal_name ?? 'An animal'}: ${e.message}`; break; }
+  }
+  return { done, photos, photosFailed, error };
+}
+export async function shareBatchLink(count: number, code: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+  return shareText(claimLink(code), `Here are the records for your ${count} animals: feeding, sheds, weights and genes. Open this link to add them to your free ${brand.name} account: ${claimLink(code)}`);
+}
+
 export function friendly(m: string, who: 'buyer' | 'seller' = 'buyer') {
+  if (/batch_has_request/.test(m)) return 'Someone has already asked for one of these animals on its own link. Approve or decline that first (on its page).';
+  if (/batch_too_big/.test(m)) return 'Up to 100 animals per link.';
   if (/transfer_requested/.test(m)) return 'Someone else has already asked for this animal. If that wasn\'t you, contact the seller.';
   if (/transfer_no_request/.test(m)) return 'Nobody has asked for this animal yet.';
   if (/buyer_licence_missing/.test(m)) return 'The buyer\'s licence details are incomplete. Ask them to finish them (Account > Wildlife licence), then approve again.';
@@ -94,7 +150,9 @@ export function friendly(m: string, who: 'buyer' | 'seller' = 'buyer') {
  * closed the share sheet; 'failed' when neither worked (the link is on screen to copy by hand). */
 export async function shareLink(name: string, code: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   const link = claimLink(code);
-  const message = `Here are the records for ${name}: feeding, sheds, weights and genes. Open this link to add them to your free ${brand.name} account: ${link}`;
+  return shareText(link, `Here are the records for ${name}: feeding, sheds, weights and genes. Open this link to add them to your free ${brand.name} account: ${link}`);
+}
+async function shareText(link: string, message: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   if (Platform.OS !== 'web') { try { await Share.share({ message }); return 'shared'; } catch { return 'failed'; } }
   const nav = globalThis.navigator as any;
   if (nav?.share) {
