@@ -16,24 +16,12 @@ import { Btn, C, Check, Chips, Input, notify, s } from '../lib/ui';
 import { Loading } from '../lib/Brand';
 import { LAYOUTS, animalLink, labelLines, labelsHtml, layoutOf, qrSvg, type LabelAnimal } from '../lib/labels';
 import { labelsPdf } from '../lib/labelsPdf';
+import { downloadPdf, inHomeScreenApp, sharePdf } from '../lib/pdfShare';
 
 const LAYOUT_KEY = 'clutchly.labelLayout'; const ALL = 'All species';
 const pt = (mm: number) => Math.round(mm * 72 / 25.4);
 
-/** Added to an iPhone's home screen, the web app can't print (iOS ignores print there), so it shares a PDF instead. */
-const inHomeScreenApp = () => typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true);
 const PDF_NAME = 'Clutchly labels.pdf';
-/** Web: the share sheet with the PDF (it has Print); false if this browser can't share files. */
-async function sharePdf(blob: Blob) {
-  const file = new File([blob], PDF_NAME, { type: 'application/pdf' }); const nav = navigator as any;
-  if (!nav.canShare?.({ files: [file] })) return false;
-  try { await nav.share({ files: [file] }); } catch (e: any) { if (e?.name !== 'AbortError') throw e; }
-  return true;
-}
-function downloadPdf(blob: Blob) {
-  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = PDF_NAME;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60_000);
-}
 /** Web: print the labels from a hidden frame, so the app page itself isn't printed. */
 function printWeb(html: string) {
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
@@ -67,7 +55,7 @@ export default function Labels() {
       if (!pdf && !home) return printWeb(html);
       try {
         const blob = labelsPdf(chosen, layout, fmt, sheet ? parseInt(skip, 10) || 0 : 0);
-        if (!(home && await sharePdf(blob))) downloadPdf(blob);
+        if (!(home && await sharePdf(blob, PDF_NAME))) downloadPdf(blob, PDF_NAME);
       } catch (e: any) { notify('Could not make the PDF', String(e?.message ?? e)); }
       return;
     }

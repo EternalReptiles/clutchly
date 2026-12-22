@@ -18,6 +18,7 @@ import { EventEditor } from '../../lib/EventEditor';
 import { eventLabel, newestFirst, refusalStats, shedStats, weightSeries, type Ev } from '../../lib/history';
 import { Btn, Chips, DateField, Input, Label, confirm, notify, s, C } from '../../lib/ui';
 import { Handover } from '../../lib/Handover';
+import { SaleRecordCard } from '../../lib/SaleRecordCard';
 
 type Form = { name: string; species: string; sex: string; status: string; dob: string | null; feed_every: string; notes: string };
 const blank: Form = { name: '', species: '', sex: 'Female', status: 'Active', dob: null, feed_every: '', notes: '' };
@@ -138,6 +139,7 @@ export default function AnimalScreen() {
     {!isNew && genesSection}
     {!isNew && <PhotoGallery animalId={id} />}
     {!isNew && animal && <Handover animalId={id} name={animal.name} onAccepted={() => setA(f => ({ ...f, status: 'Sold' }))} />}
+    {!isNew && animal && <SaleRecordCard animalId={id} />}
     {feedInfo && <View style={[s.card, { marginTop: 14 }]} accessibilityLabel="Next feed">
       <Text style={s.h}>{feedInfo.paused ? 'Feeding pause' : feedInfo.hold ? (feedInfo.hold.kind === 'shed' ? 'In shed: feeds paused' : 'Paired: feeds paused')
         : feedInfo.next <= today() ? (feedInfo.next < today() ? `Feed overdue by ${diffDays(today(), feedInfo.next)} days` : 'Feed due today') : `Next feed ${fmt(feedInfo.next)}`}</Text>
