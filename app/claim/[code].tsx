@@ -24,7 +24,7 @@ export default function Claim() {
   const [lic, setLic] = useState<Licence | null | undefined | 'error'>(undefined);
   // A bulk link's code is a batch code: no single handover has it.
   const [b, setB] = useState<BatchPreview | null>(null);
-  const load = useCallback(() => previewTransfer(code).then(async x => { if (!x) setB(await batchPreview(code)); setP(x); }, e => { setErr(e.message); setP(null); }), [code]);
+  const load = useCallback(() => previewTransfer(code).then(async x => { if (!x) setB(await batchPreview(code).catch(() => null)); setP(x); }, e => { setErr(e.message); setP(null); }), [code]);
   // Reloaded whenever the screen shows again (after adding a licence, or coming back to see if the seller approved).
   useFocusEffect(useCallback(() => {
     load();

@@ -45,8 +45,13 @@ export const recordFileName = (r: SaleRecord) => `${r.name.replace(/[\\/:*?"<>|]
 export const BLANK_BUYER = ['Name', 'Licence number', 'Address'];
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-/** The record as an A4 page of HTML (phones print it to a PDF with expo-print). */
-export function recordHtml(r: SaleRecord, appName = 'Clutchly'): string {
+/** One record, or several (each starting on a new page), as A4 HTML (phones print it to a PDF with expo-print). */
+export function recordHtml(rs: SaleRecord | SaleRecord[], appName = 'Clutchly'): string {
+  const list = Array.isArray(rs) ? rs : [rs];
+  const pages = list.map(r => recordBody(r, appName));
+  return pages[0].replace(/<\/body><\/html>$/, '') + pages.slice(1).map(p => `<div style="break-before:page">${p.slice(p.indexOf('<body>') + 6, p.lastIndexOf('</body>'))}</div>`).join('') + '</body></html>';
+}
+function recordBody(r: SaleRecord, appName: string): string {
   const party = (t: string, lines: string[]) => `<div class="p"><h3>${t}</h3>${lines.length ? lines.map(l => `<div>${esc(l)}</div>`).join('')
     : BLANK_BUYER.map(l => `<div class="blank">${l}</div>`).join('')}<div class="blank">Signature</div></div>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.name)} record</title><style>

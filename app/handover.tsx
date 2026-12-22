@@ -1,20 +1,22 @@
-// Bulk handover (seller): pick several animals going to one buyer and make one link for them all; then share it,
-// and approve (or decline) the buyer's request for the lot. /handover lists open bulk links and starts a new one;
+// Hand over several (seller): pick the animals going to one buyer, then either make one link for them all (the buyer
+// uses the app; share it, then approve or decline their request for the lot) or one PDF of their records (they don't). /handover lists open bulk links and starts a new one;
 // /handover?batch=CODE shows one link. Needs a connection (the handovers live on the server). Migration 027.
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fmt } from '../lib/logic';
+import { fmt, today } from '../lib/logic';
 import { useCollection } from '../lib/derived';
 import { useMorphs } from '../lib/useGenes';
-import { syncFresh } from '../lib/store';
-import { Btn, C, Check, Chips, Input, confirm, notify, s } from '../lib/ui';
+import { syncFresh, update } from '../lib/store';
+import { Btn, C, Check, Chips, DateField, Input, confirm, notify, s } from '../lib/ui';
+import { NO_LICENCE_TEXT, makeBuyerPdf } from '../lib/buyerPdf';
 import { Loading } from '../lib/Brand';
 import { FROM_KEY, SWAP_TEXT, approveBatch, batchTransfers, cancelBatch, claimLink, createBatch, declineBatch, getLicence, licenceComplete,
   licenceLines, openBatches, shareBatchLink, showCode, type Licence, type Transfer } from '../lib/transfers';
 
 const ALL = 'All species';
+const LINK = 'Link (buyer uses Clutchly)', PDF = 'PDF (buyer doesn\'t)'; type Mode = typeof LINK | typeof PDF;
 
 export default function BulkHandover() {
   const { batch } = useLocalSearchParams<{ batch?: string }>();
@@ -26,7 +28,11 @@ function NewBatch() {
   const [open, setOpen] = useState<{ batch: string; items: Transfer[] }[] | null>(null);
   const [lic, setLic] = useState<Licence | null | undefined | 'error'>(undefined);
   const [picked, setPicked] = useState<Set<string>>(new Set()); const [sp, setSp] = useState(ALL); const [q, setQ] = useState('');
+  const [mode, setMode] = useState<Mode>(LINK);
   const [from, setFrom] = useState(''); const [notes, setNotes] = useState(false); const [busy, setBusy] = useState(false);
+  // Buyer PDF (buyer doesn't use the app): their details, all optional.
+  const [buyer, setBuyer] = useState(''); const [licNo, setLicNo] = useState(''); const [addr, setAddr] = useState('');
+  const [day, setDay] = useState(today()); const [price, setPrice] = useState(''); const [markSold, setMarkSold] = useState(true);
   useFocusEffect(useCallback(() => {
     openBatches().then(setOpen, () => setOpen([]));
     getLicence().then(setLic, () => setLic('error'));
@@ -36,6 +42,7 @@ function NewBatch() {
   const species = [...new Set(rows.map(a => a.species))].sort();
   const shown = rows.filter(a => (sp === ALL || a.species === sp) && (!q.trim() || `${a.name} ${morphs[a.id] ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())));
   const toggle = (id: string) => setPicked(p => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const n = picked.size, many = `${n} animal${n === 1 ? '' : 's'}`;
   const make = async () => {
     setBusy(true);
     try {
@@ -44,6 +51,18 @@ function NewBatch() {
     } catch (e: any) { notify('Could not make the link', e.message); }
     setBusy(false);
   };
+  const makePdf = async () => {
+    setBusy(true);
+    try {
+      // In the order shown on screen.
+      const ids = rows.filter(a => picked.has(a.id)).map(a => a.id);
+      const x = await makeBuyerPdf(ids, morphs, { name: buyer, licence: licNo, address: addr, day, price, includeNotes: notes });
+      if (markSold) { for (const id of ids) update('animals', id, { status: 'Sold' }); setPicked(new Set()); }
+      notify('PDF made', `${ids.length === 1 ? 'The record' : `Records for ${ids.length} animals`}${markSold ? `, and ${ids.length === 1 ? 'it\'s' : 'they\'re'} marked Sold` : ''}.${x.licence ? '' : ` ${NO_LICENCE_TEXT}`}`);
+    } catch (e: any) { notify('Couldn\'t make the PDF', String(e?.message ?? e)); }
+    setBusy(false);
+  };
+  const linkReady = mode === LINK && licenceComplete(lic === 'error' ? null : lic);
   if (!ready) return <Loading />;
   return (<View style={{ flex: 1, backgroundColor: C.bg }}><ScrollView style={s.page} keyboardShouldPersistTaps="handled">
     {open && open.length > 0 && <>
@@ -53,19 +72,23 @@ function NewBatch() {
           <Text style={{ color: C.ink, fontWeight: '700' }}>{b.items.length} animals · {showCode(b.batch)}</Text>
           <Text style={req ? { color: C.ink } : s.mu}>{req ? `${req.buyer_licence?.full_name ?? 'Someone'} has asked for them. Tap to approve.`
             : done ? `${done} of ${b.items.length} handed over` : `Waiting for the buyer · expires ${fmt(b.items[0].expires_at.slice(0, 10))}`}</Text></Pressable>); })}
-      <Text style={[s.h, { marginTop: 14 }]}>New link</Text></>}
-    <Text style={s.mu}>Pick the animals going to one buyer. They get one link, ask for them all at once, and you approve them together. Each gets its own copy with its history, genes and photos, and yours are marked Sold.</Text>
-    {lic === undefined ? <Text style={[s.mu, { marginTop: 8 }]}>Checking your licence details…</Text>
-    : lic === 'error' ? <Text style={{ color: C.bad, marginTop: 8 }}>No connection. Handovers need the internet; try again when you're online.</Text>
-    : !licenceComplete(lic) ? <View style={{ marginTop: 8 }}>
-        <Text style={{ color: C.ink }}>First, add your full name, wildlife licence number and address. {SWAP_TEXT}</Text>
-        <View style={{ marginTop: 8 }}><Btn solid t="Add my licence details" onPress={() => r.push('/licence')} /></View></View>
-    : <>
+      <Text style={[s.h, { marginTop: 14 }]}>New handover</Text></>}
+    <Text style={s.mu}>Pick the animals going to one buyer.</Text>
+    <Chips opts={[LINK, PDF]} v={mode} on={v => setMode(v as Mode)} />
+    <Text style={[s.mu, { marginTop: 4 }]}>{mode === LINK
+      ? 'They get one link, ask for them all at once, and you approve them together. Each gets its own copy with its history, genes and photos, and yours are marked Sold.'
+      : 'One PDF with a page (or more) per animal: details, genes, parents, photo, your licence details and its whole feeding, shed and weight history, to print or send.'}</Text>
+    {mode === LINK && (lic === undefined ? <Text style={[s.mu, { marginTop: 8 }]}>Checking your licence details…</Text>
+      : lic === 'error' ? <Text style={{ color: C.bad, marginTop: 8 }}>No connection. Links need the internet; try again when you're online, or make a PDF.</Text>
+      : !licenceComplete(lic) ? <View style={{ marginTop: 8 }}>
+          <Text style={{ color: C.ink }}>First, add your full name, wildlife licence number and address. {SWAP_TEXT}</Text>
+          <View style={{ marginTop: 8 }}><Btn solid t="Add my licence details" onPress={() => r.push('/licence')} /></View></View> : null)}
+    {(mode === PDF || linkReady) && <>
       <Input label="Search" value={q} onChangeText={setQ} placeholder="ID or genes" />
       {species.length > 1 && <Chips opts={[ALL, ...species]} v={sp} on={setSp} />}
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
         <Btn t={`Select all shown (${shown.length})`} onPress={() => setPicked(p => new Set([...p, ...shown.map(a => a.id)]))} />
-        {picked.size > 0 && <Btn t="Clear" onPress={() => setPicked(new Set())} />}</View>
+        {n > 0 && <Btn t="Clear" onPress={() => setPicked(new Set())} />}</View>
       {shown.map(a => { const on = picked.has(a.id);
         return (<Pressable key={a.id} onPress={() => toggle(a.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={a.name}
           style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 10 }, on && { borderColor: C.ink, borderWidth: 2 }]}>
@@ -74,12 +97,27 @@ function NewBatch() {
           <View style={{ flex: 1 }}><Text style={{ color: C.ink, fontWeight: '700' }}>{a.name}</Text>
             {morphs[a.id] ? <Text style={{ color: C.ink }}>{morphs[a.id]}</Text> : null}
             <Text style={s.mu}>{a.species} · {a.sex}{a.dob ? ` · ${fmt(a.dob)}` : ''}</Text></View></Pressable>); })}
-      <Input label="Your name or business (shown to the buyer)" value={from} onChangeText={setFrom} placeholder="e.g. your business name" />
-      <Check on={notes} set={setNotes} t="Include my notes (otherwise only the records are sent)" />
-      <Text style={[s.mu, { marginTop: 8 }]}>{SWAP_TEXT}</Text></>}
+      {mode === LINK ? <>
+        <Input label="Your name or business (shown to the buyer)" value={from} onChangeText={setFrom} placeholder="e.g. your business name" />
+        <Check on={notes} set={setNotes} t="Include my notes (otherwise only the records are sent)" />
+        <Text style={[s.mu, { marginTop: 8 }]}>{SWAP_TEXT}</Text></>
+      : <>
+        <Text style={[s.h, { marginTop: 14, fontSize: 16 }]}>Buyer (optional)</Text>
+        <Text style={s.mu}>Left empty, the PDF has lines to write them in.</Text>
+        <Input label="Buyer's name" value={buyer} onChangeText={setBuyer} />
+        <Input label="Buyer's licence number" value={licNo} onChangeText={setLicNo} />
+        <Input label="Buyer's address" value={addr} onChangeText={setAddr} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flex: 1 }}><DateField label="Date of sale" value={day} onChange={v => setDay(v || today())} /></View>
+          <View style={{ flex: 1 }}><Input label="Price (optional)" value={price} onChangeText={setPrice} placeholder={n > 1 ? `e.g. $900 for all ${n}` : 'e.g. $450'} /></View></View>
+        <Check on={notes} set={setNotes} t="Include my notes" />
+        <Check on={markSold} set={setMarkSold} t="Mark them Sold" /></>}
+    </>}
     <View style={{ height: 90 }} /></ScrollView>
-    {licenceComplete(lic === 'error' ? null : lic) && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, paddingBottom: 24, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.bd }}>
-      <Btn solid disabled={!picked.size || busy} onPress={make} t={busy ? 'Making link…' : picked.size ? `Make one link for ${picked.size} animal${picked.size === 1 ? '' : 's'}` : 'Pick animals'} /></View>}
+    {(mode === PDF || linkReady) && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, paddingBottom: 24, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.bd }}>
+      {mode === LINK
+        ? <Btn solid disabled={!n || busy} onPress={make} t={busy ? 'Making link…' : n ? `Make one link for ${many}` : 'Pick animals'} />
+        : <Btn solid disabled={!n || busy} onPress={makePdf} t={busy ? 'Making PDF…' : n ? `Make PDF for ${many}` : 'Pick animals'} />}</View>}
   </View>);
 }
 

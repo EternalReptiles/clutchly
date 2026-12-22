@@ -129,6 +129,7 @@ export async function shareBatchLink(count: number, code: string): Promise<'shar
 }
 
 export function friendly(m: string, who: 'buyer' | 'seller' = 'buyer') {
+  if (/(create_transfer_batch|batch_preview|request_batch|_batch)\b.*(schema cache|does not exist)|Could not find the function public\.\w*batch/.test(m)) return 'Links for several animals aren\'t switched on yet. Make a PDF for now, or a link from each animal\'s page.';
   if (/batch_has_request/.test(m)) return 'Someone has already asked for one of these animals on its own link. Approve or decline that first (on its page).';
   if (/batch_too_big/.test(m)) return 'Up to 100 animals per link.';
   if (/transfer_requested/.test(m)) return 'Someone else has already asked for this animal. If that wasn\'t you, contact the seller.';

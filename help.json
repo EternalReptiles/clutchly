@@ -82,7 +82,7 @@
         },
         {
           "q": "Can I hand over several animals to one buyer at once?",
-          "a": "Yes. On the **Animals** tab tap **Hand over**, pick the animals (search or filter by species, or **Select all shown**) and tap **Make one link**. Send the buyer that link: they see every animal and ask for them all at once. You get one card on **Overview** with their name, licence and address; tap **Approve** and each animal goes to their collection with its history, genes and photos, and yours are marked Sold. Your open bulk links are listed under **Hand over**."
+          "a": "Yes. On the **Animals** tab tap **Hand over**, pick the animals (search or filter by species, or **Select all shown**) and tap **Make one link**. Send the buyer that link: they see every animal and ask for them all at once. You get one card on **Overview** with their name, licence and address; tap **Approve** and each animal goes to their collection with its history, genes and photos, and yours are marked Sold. Your open bulk links are listed under **Hand over**. If the buyer doesn't use Clutchly, choose **PDF (buyer doesn't)** instead: pick the animals, add the buyer's details if you like, and tap **Make PDF** for one PDF with each animal's record, ready to print or send. It can mark them all Sold too."
         },
         {
           "q": "My buyer doesn't use Clutchly. Can I give them a record?",

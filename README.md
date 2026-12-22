@@ -205,7 +205,10 @@ animal screen, Bulk add), and come back to the link to see whether it was approv
   accounts; `tests/transfer.test.mjs` (71 checks) and `tests/handover.e2e.js`.
 
 ## Bulk handover
-Animals tab › **Hand over** (`app/handover.tsx`): pick several animals for one buyer and make one link. Migration
+Animals tab › **Hand over** (`app/handover.tsx`): pick several animals for one buyer, then either make one link (buyer
+uses the app, below) or one PDF of their buyer records (`makeBuyerPdf` in `lib/buyerPdf.ts`, each animal from a new
+page; optionally marks them Sold; `tests/bulkpdf.mock.e2e.js` runs it against a fake Supabase). Until migration 027 is
+applied, making a link says bulk links aren't switched on yet. Migration
 `027_handover_batches.sql`: a batch is ordinary handovers (one per animal, via `create_transfer`) sharing a `batch`
 code, which is the link's code. `create_transfer_batch` (refuses animals that aren't yours or already have a request
 on their own link), `batch_preview` (signed out too; each animal as `transfer_preview`), `request_batch` (the buyer
