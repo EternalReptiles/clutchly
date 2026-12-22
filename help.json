@@ -27,7 +27,11 @@
       "items": [
         {
           "q": "How do I log a feed, shed or weight?",
-          "a": "Open the animal, pick the date, then tap **Fed**, **Refused**, **Not offered** (you skipped it on purpose: the schedule moves on, but it isn't counted as a feed or a refusal), **In shed** (feeds pause until the shed), **Shed** or **Weight** (enter grams first). Tap an entry in **Recent** or **Full history** to change or delete it."
+          "a": "Open the animal, pick the date, then tap **Fed**, **Refused**, **Not offered** (you skipped it on purpose: the schedule moves on, but it isn't counted as a feed or a refusal), **In shed** (feeds pause until the shed), **Shed** or **Weight** (enter grams first). Tap an entry in **Recent** or **Full history** to change or delete it. To add a note (e.g. regurgitated, or a bad shed on the tail tip), type it in **Note** before tapping; it's saved with that one entry. You can add or change a note later by tapping the entry."
+        },
+        {
+          "q": "Can I sort or filter my animals?",
+          "a": "Yes. On the **Animals** tab, search by ID, species or genes (e.g. \"jaguar\" or \"het albino\"). Tap **Sort & filter** to sort by ID, species, longest unfed, youngest or newest added, and to show only one sex, one species, owned or sold animals, or animals not fed for 14, 30 or 60 days or more. Your choices are remembered on that phone."
         },
         {
           "q": "Can I feed a whole rack at once?",

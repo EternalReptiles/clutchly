@@ -79,7 +79,7 @@ If you change them, change them everywhere below and in `brand.json`.
 4. **Create the app:** My Apps > + > New App, bundle ID `com.eternalreptiles.clutchly`, name from `brand.json`.
 5. **Create the subscription:** your app > Monetization > Subscriptions > create a group "Pro" > add a subscription
    with Product ID `clutchly_pro_yearly`, duration 1 year, price A$59.99. Add a display name
-   ("Clutchly Pro") and description ("Unlimited animals, photos and notifications").
+   ("Clutchly Pro") and description ("Unlimited animals and morning notifications").
 6. **Create the lifetime unlock:** Monetization > In-App Purchases > + > Non-Consumable, Product ID
    `clutchly_pro_lifetime`, any price (e.g. A$149.99; nobody pays it, people get it with a code). In its review notes
    write: "Not sold in the app; only redeemed with offer codes given to selected people."
