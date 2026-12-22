@@ -204,6 +204,20 @@ animal screen, Bulk add), and come back to the link to see whether it was approv
 - Tests: with "Confirm email" on, pass `SUPABASE_SECRET_KEY` (tests only) so `tests/signup.mjs` creates confirmed
   accounts; `tests/transfer.test.mjs` (71 checks) and `tests/handover.e2e.js`.
 
+## Bulk handover
+Animals tab › **Hand over** (`app/handover.tsx`): pick several animals for one buyer, then either make one link (buyer
+uses the app, below) or one PDF of their buyer records (`makeBuyerPdf` in `lib/buyerPdf.ts`, each animal from a new
+page; optionally marks them Sold; `tests/bulkpdf.mock.e2e.js` runs it against a fake Supabase). Until migration 027 is
+applied, making a link says bulk links aren't switched on yet. Migration
+`027_handover_batches.sql`: a batch is ordinary handovers (one per animal, via `create_transfer`) sharing a `batch`
+code, which is the link's code. `create_transfer_batch` (refuses animals that aren't yours or already have a request
+on their own link), `batch_preview` (signed out too; each animal as `transfer_preview`), `request_batch` (the buyer
+asks for all still waiting; needs room on their plan for all of them), `withdraw_batch`, `decline_batch`,
+`cancel_batch`. Approving calls the `handover-approve` Edge Function once per animal (`approveBatch` in
+`lib/transfers.ts`), so photos copy as usual. The claim page shows a batch with `lib/BatchClaim.tsx`; Overview groups
+a batch's requests into one card; an animal's page links to its batch. Tests: `tests/sql/handover_batches.test.sql`
+on a local Postgres (see its header).
+
 ## Buyer record (PDF)
 For a buyer who doesn't use the app: "Buyer record (PDF)" on an animal's page (`lib/SaleRecordCard.tsx`) makes an A4
 record with the animal's details, genes, parents, cover photo, the seller's licence details, the buyer's (typed in,

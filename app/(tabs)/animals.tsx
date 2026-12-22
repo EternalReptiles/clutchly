@@ -31,7 +31,7 @@ export default function Animals() {
     <View style={{ marginTop: 8 }}><Btn solid t="+ Add" onPress={() => r.push('/animal/new')} /></View></View>
     <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}><Btn t="Feed" onPress={() => r.push('/feed')} />
       {(Platform.OS !== 'web' || webCameraAvailable()) && <Btn t="Scan" onPress={() => r.push('/scan')} />}<Btn t="Labels" onPress={() => r.push('/labels')} />
-      <Btn t="Bulk add" onPress={() => r.push('/import')} /></View>
+      <Btn t="Bulk add" onPress={() => r.push('/import')} /><Btn t="Hand over" onPress={() => r.push('/handover')} /></View>
     <FlatList data={l} keyExtractor={a => a.id}
       ListHeaderComponent={ready && rows.length ? <View style={{ marginTop: 12, marginBottom: 2 }} accessibilityLabel={`${sum.total}. ${sum.detail}`}>
         <Text style={s.mu}><Text style={{ color: C.ink, fontWeight: '700' }}>{sum.total}</Text>{sum.detail ? ` · ${sum.detail}` : ''}

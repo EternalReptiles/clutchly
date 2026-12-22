@@ -10,8 +10,9 @@ import { fmt } from '../../lib/logic';
 import { syncFresh } from '../../lib/store';
 import { goPro } from '../../lib/goPro';
 import { Btn, C, confirm, s } from '../../lib/ui';
-import { BUYER_SWAP_TEXT, PENDING_KEY, cleanCode, getLicence, licenceComplete, previewTransfer, requestTransfer, showCode, withdrawRequest,
-  type Licence, type Preview } from '../../lib/transfers';
+import { BUYER_SWAP_TEXT, PENDING_KEY, batchPreview, cleanCode, getLicence, licenceComplete, previewTransfer, requestTransfer, showCode, withdrawRequest,
+  type BatchPreview, type Licence, type Preview } from '../../lib/transfers';
+import { BatchClaim } from '../../lib/BatchClaim';
 
 const STATE: Record<string, string> = { visual: '', super: 'Super ', het: 'het ', possible_het: 'possible het ' };
 
@@ -21,7 +22,9 @@ export default function Claim() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null); const [busy, setBusy] = useState(false);
   // undefined: still loading; 'error': couldn't load (offline); null: none saved.
   const [lic, setLic] = useState<Licence | null | undefined | 'error'>(undefined);
-  const load = useCallback(() => previewTransfer(code).then(setP, e => { setErr(e.message); setP(null); }), [code]);
+  // A bulk link's code is a batch code: no single handover has it.
+  const [b, setB] = useState<BatchPreview | null>(null);
+  const load = useCallback(() => previewTransfer(code).then(async x => { if (!x) setB(await batchPreview(code).catch(() => null)); setP(x); }, e => { setErr(e.message); setP(null); }), [code]);
   // Reloaded whenever the screen shows again (after adding a licence, or coming back to see if the seller approved).
   useFocusEffect(useCallback(() => {
     load();
@@ -44,6 +47,7 @@ export default function Claim() {
 
   return (<ScrollView style={s.page}><Stack.Screen options={{ title: 'Handover' }} />
     {p === undefined ? <Text style={s.mu}>Looking up {showCode(code)}…</Text>
+      : !p && b ? <BatchClaim b={b} signedIn={signedIn} lic={lic} reload={load} signIn={signIn} />
       : !p ? <View style={s.card}><Text style={s.h}>Link not found</Text>
         <Text style={s.mu}>{err || `No handover with the code ${showCode(code)}. It may have expired or been cancelled; ask the seller for a new link.`}</Text></View>
       : <>
