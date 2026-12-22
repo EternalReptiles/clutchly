@@ -177,6 +177,13 @@ Supabase's built-in email sender only delivers to your own team's addresses and 
   the labels as a PDF (`lib/labelsPdf.web.ts`, jsPDF, same sizes as the printed page via `labelMetrics`) and opens
   the share sheet, which has Print. Save PDF on the web downloads the same file.
 
+## Animals list
+Search matches ID, species and genes (every word typed). **Sort & filter** (`lib/animalFilter.ts`,
+`tests/animalFilter.test.mjs`): sort by ID, species, longest unfed, youngest or newest added; filter by sex, species,
+owned/sold and not fed for 14/30/60+ days (owned only). Remembered on the device (`clutchly.animalFilter`). The quick
+log on an animal's page has a **Note** that goes with the next entry only. Browser checks against a fake Supabase:
+`tests/list.mock.e2e.js` (helper `tests/mockSupabase.cjs`).
+
 ## Feed several
 `app/feed.tsx`: one date and food for many animals at once; each is marked Fed or Refused, or left out. Opened from
 Overview ("Feed all N", with everything due already marked Fed) or the Animals tab ("Feed", nothing marked), with a

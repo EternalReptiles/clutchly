@@ -28,7 +28,7 @@ export default function AnimalScreen() {
   const st = useStore(); const plan = usePlan();
   const animal = isNew ? null : st.animals.find(x => x.id === id);
   const [a, setA] = useState<Form>(blank); const [loaded, setLoaded] = useState(isNew);
-  const [food, setFood] = useState(''); const [g, setG] = useState(''); const [day, setDay] = useState(today());
+  const [food, setFood] = useState(''); const [g, setG] = useState(''); const [day, setDay] = useState(today()); const [logNote, setLogNote] = useState('');
   // Fill the form once from the local store.
   useEffect(() => {
     if (isNew) {
@@ -93,8 +93,9 @@ export default function AnimalScreen() {
     r.back();
   };
   const log = (kind: Ev['kind'], extra: Partial<Ev> = {}) => {
-    insert('events', { animal_id: id, kind, on_date: day, ok: null, food: null, grams: null, ...extra });
+    insert('events', { animal_id: id, kind, on_date: day, ok: null, food: null, grams: null, note: logNote.trim() || null, ...extra });
     if (kind === 'weight') setG('');
+    setLogNote('');   // a note goes with the one entry it was written for
   };
   const logWeight = () => { const n = parseFloat(g.replace(',', '.')); if (!(n > 0)) return notify('Enter a weight in grams'); log('weight', { grams: n }); };
   const del = () => confirm('Delete animal?', 'Its history and pairings are deleted too.', 'Delete', () => { remove('animals', id); r.back(); });
@@ -153,6 +154,7 @@ export default function AnimalScreen() {
       <DateField label="Date" value={day} onChange={v => setDay(v || today())} />
       <Input label="Food" value={food} onChangeText={setFood} placeholder="e.g. medium rat" />
       <Input label="Weight (g)" keyboardType="decimal-pad" value={g} onChangeText={setG} />
+      <Input label="Note (optional, saved with the next entry)" value={logNote} onChangeText={setLogNote} placeholder="e.g. regurgitated, bad shed on tail tip" />
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         <Btn solid t="Fed" onPress={() => log('feed', { ok: true, food: food.trim() || null })} />
         <Btn t="Refused" onPress={() => log('feed', { ok: false, food: food.trim() || null })} />
@@ -172,7 +174,7 @@ export default function AnimalScreen() {
       {!ev.length && <Text style={s.mu}>Nothing logged yet.</Text>}
       {ev.length > 0 && <Text style={s.mu}>Tap an entry to edit or delete it.</Text>}
       {ev.slice(0, 5).map(e => <Pressable key={e.id} onPress={() => setEditing(e)} style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.bd }}>
-        <Text style={{ color: C.ink }}>{fmt(e.on_date)} · {label(e)}</Text></Pressable>)}
+        <Text style={{ color: C.ink }}>{fmt(e.on_date)} · {label(e)}{e.note ? <Text style={{ color: C.mu }}> · {e.note}</Text> : null}</Text></Pressable>)}
       {ev.length > 0 && <View style={{ marginTop: 10 }}><Btn t={`Full history (${allEv.length})`} onPress={() => r.push(`/history/${id}`)} /></View>}
       <EventEditor ev={editing} onClose={() => setEditing(null)} /></>}
     <View style={{ height: 60 }} /></ScrollView>);
