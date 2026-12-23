@@ -11,12 +11,14 @@ import { applyDateFormat, start, stop } from '../lib/store';
 import { SyncPill } from '../lib/SyncPill';
 import { purchasesLogIn, purchasesLogOut } from '../lib/purchases';
 import { C, serif } from '../lib/ui';
-import { PENDING_ANIMAL_KEY } from '../lib/labels';
+import { PENDING_ANIMAL_KEY, PENDING_PRO_KEY } from '../lib/labels';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Web: the animal a page was opened on (a scanned label's link), so it can be opened after signing in.
 const OPENED_ANIMAL = Platform.OS === 'web' && typeof window !== 'undefined'
   ? (window.location.pathname.match(/\/animal\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i)?.[1] ?? null) : null;
+// Opened the Pro screen's link (the website's "Get Pro" button) while signed out: show it after signing in.
+const OPENED_PRO = Platform.OS === 'web' && typeof window !== 'undefined' && /\/paywall\/?$/.test(window.location.pathname);
 
 export default function Root() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -33,6 +35,7 @@ export default function Root() {
     if (session === undefined || firstSession.current !== undefined) return;
     firstSession.current = session;
     if (session === null && OPENED_ANIMAL) AsyncStorage.setItem(PENDING_ANIMAL_KEY, OPENED_ANIMAL).catch(() => {});
+    if (session === null && OPENED_PRO) AsyncStorage.setItem(PENDING_PRO_KEY, '1').catch(() => {});
   }, [session]);
   // Expo push tokens can change; keep this phone's registration current (never prompts).
   const uid = session?.user.id;
@@ -47,8 +50,11 @@ export default function Root() {
   const router = useRouter(); const segments = useSegments();
   const onboarded = !!session?.user.user_metadata?.onboarded;
   useEffect(() => {
-    if (!uid || onboarded || segments[0] === 'welcome' || segments[0] === 'reset-password' || segments[0] === 'claim' || segments[0] === 'support') return;
-    AsyncStorage.getItem(`clutchly.onboarded.${uid}`).then(v => { if (!v) router.replace('/welcome'); }, () => {});
+    // (The Pro screen is left alone too: the website's "Get Pro" button sends people there; welcome can wait.)
+    if (!uid || onboarded || ['welcome', 'reset-password', 'claim', 'support', 'paywall'].includes(segments[0] ?? '')) return;
+    AsyncStorage.getItem(PENDING_PRO_KEY).then(async pro => {
+      if (!pro && !(await AsyncStorage.getItem(`clutchly.onboarded.${uid}`))) router.replace('/welcome');
+    }, () => {});
   }, [uid, onboarded, segments[0]]); // eslint-disable-line react-hooks/exhaustive-deps
   const signedIn = !!session;
   // Wait until we know whether someone is signed in. Rendering the screens before that briefly counts as signed

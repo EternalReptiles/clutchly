@@ -14,7 +14,7 @@ import { enablePush, pushEnabledHere, pushSupported } from '../../lib/notificati
 import { usePlan } from '../../lib/plan';
 import { goPro } from '../../lib/goPro';
 import { PENDING_KEY, awaitingApproval, type Transfer } from '../../lib/transfers';
-import { PENDING_ANIMAL_KEY } from '../../lib/labels';
+import { PENDING_ANIMAL_KEY, PENDING_PRO_KEY } from '../../lib/labels';
 
 // Requests waiting for approval: one card per bulk link (its animals together), one per single link.
 const requestCards = (ts: Transfer[]) => {
@@ -38,6 +38,8 @@ export default function Overview() {
     // ...or a label's link: open that animal.
     const animal = await AsyncStorage.getItem(PENDING_ANIMAL_KEY).catch(() => null);
     if (animal) { await AsyncStorage.removeItem(PENDING_ANIMAL_KEY).catch(() => {}); r.push(`/animal/${animal}`); return; }
+    // ...or the website's "Get Pro" button: open the Pro screen.
+    if (await AsyncStorage.getItem(PENDING_PRO_KEY).catch(() => null)) { await AsyncStorage.removeItem(PENDING_PRO_KEY).catch(() => {}); r.push('/paywall'); return; }
     if (!pushSupported) return;
     const dismissed = await AsyncStorage.getItem(PROMPT_KEY).catch(() => null);
     setAskPush(!dismissed && !(await pushEnabledHere()));
