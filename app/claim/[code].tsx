@@ -13,6 +13,7 @@ import { Btn, C, confirm, s } from '../../lib/ui';
 import { BUYER_SWAP_TEXT, PENDING_KEY, batchPreview, cleanCode, getLicence, licenceComplete, previewTransfer, requestTransfer, showCode, withdrawRequest,
   type BatchPreview, type Licence, type Preview } from '../../lib/transfers';
 import { BatchClaim } from '../../lib/BatchClaim';
+import { AboutClutchly } from '../../lib/AboutClutchly';
 
 const STATE: Record<string, string> = { visual: '', super: 'Super ', het: 'het ', possible_het: 'possible het ' };
 
@@ -66,7 +67,8 @@ export default function Claim() {
           : p.mine ? <Text style={[s.mu, { marginTop: 8 }]}>This is your own animal. Send this link to the buyer: when they ask for it, you approve it on the animal's page.</Text>
           : signedIn === false ? <>
             <Text style={[s.mu, { marginTop: 8 }]}>Sign in, or create a free account, to add {p.name} and its records to your collection.</Text>
-            <View style={{ marginTop: 10 }}><Btn solid t="Sign in or create account" onPress={signIn} /></View></>
+            <View style={{ marginTop: 10 }}><Btn solid t="Sign in or create account" onPress={signIn} /></View>
+            <AboutClutchly /></>
           : !signedIn ? null
           : p.requested_by_me ? <>
             <Text style={[s.h, { marginTop: 8 }]}>Waiting for {seller} to approve</Text>

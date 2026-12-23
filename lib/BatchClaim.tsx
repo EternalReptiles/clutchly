@@ -7,6 +7,7 @@ import { fmt } from './logic';
 import { syncFresh } from './store';
 import { goPro } from './goPro';
 import { Btn, C, confirm, s } from './ui';
+import { AboutClutchly } from './AboutClutchly';
 import { BUYER_SWAP_TEXT, licenceComplete, requestBatch, withdrawBatch, type BatchPreview, type Licence, type Preview } from './transfers';
 
 const STATE: Record<string, string> = { visual: '', super: 'Super ', het: 'het ', possible_het: 'possible het ' };
@@ -37,7 +38,8 @@ export function BatchClaim({ b, signedIn, lic, reload, signIn }: { b: BatchPrevi
     {b.mine ? <Text style={[s.mu, { marginTop: 8 }]}>These are your own animals. Send this link to the buyer: when they ask for them, you approve on Overview.</Text>
     : signedIn === false ? <>
       <Text style={[s.mu, { marginTop: 8 }]}>Sign in, or create a free account, to add these animals and their records to your collection.</Text>
-      <View style={{ marginTop: 10 }}><Btn solid t="Sign in or create account" onPress={signIn} /></View></>
+      <View style={{ marginTop: 10 }}><Btn solid t="Sign in or create account" onPress={signIn} /></View>
+      <AboutClutchly /></>
     : !signedIn ? null
     : <>
       {mineDone.length > 0 && <>
