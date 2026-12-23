@@ -29,7 +29,7 @@ export function BuyerFormsCard({ onUse }: { onUse: (x: { name: string; licence: 
   const list = Array.isArray(forms) ? forms : [];
   return (<View style={{ marginTop: 10 }}>
     <Btn t={busy ? 'Making link…' : 'Send the buyer a form for their details'} disabled={busy} onPress={make} />
-    <Text style={[s.mu, { marginTop: 4 }]}>They fill in their name, licence and address on their phone, no account needed. Their answers appear here.</Text>
+    <Text style={[s.mu, { marginTop: 4 }]}>They fill in their name, licence number and expiry, and address on their phone, no account needed. Their answers appear here.</Text>
     {forms === 'error' && <Text style={[s.mu, { marginTop: 6 }]}>Forms need the internet; you can still type the details in.</Text>}
     {list.map(f => (<View key={f.code} style={[s.card, { marginTop: 8 }]}>
       {f.submitted_at ? <>

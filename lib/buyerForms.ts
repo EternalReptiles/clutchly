@@ -9,7 +9,7 @@ export type BuyerForm = { code: string; from_name: string | null; created_at: st
   address: string | null; phone: string | null; email: string | null };
 export type FormInfo = { from_name: string | null; submitted: boolean; expires_at: string; mine: boolean };
 export type FormAnswers = { full_name: string; licence_no: string; address: string; region?: string | null; licence_class?: string;
-  expires?: string | null; phone?: string; email?: string };
+  expires: string; phone?: string; email?: string };
 
 export const formLink = (c: string) => `${brand.siteUrl.replace(/\/+$/, '')}/app/details/${showCode(c)}`;
 
@@ -17,7 +17,7 @@ function friendlyForm(m: string) {
   if (/buyer_form|Could not find the function|schema cache/.test(m) && /does not exist|Could not find|schema cache/.test(m)) return 'Buyer forms aren\'t switched on yet.';
   if (/form_not_found/.test(m)) return 'This form has expired or was deleted. Ask the seller for a new link.';
   if (/form_submitted/.test(m)) return 'This form has already been filled in. To change your details, ask the seller for a new link.';
-  if (/form_incomplete/.test(m)) return 'Fill in your full name, licence number and address.';
+  if (/form_incomplete/.test(m)) return 'Fill in your full name, licence number, licence expiry date and address.';
   if (/too_many_forms/.test(m)) return 'That\'s a lot of forms today. Try again tomorrow.';
   if (/Failed to fetch|Network|network/.test(m)) return 'No connection. Try again when you\'re online.';
   return m;

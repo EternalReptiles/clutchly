@@ -20,7 +20,7 @@ export default function BuyerDetails() {
   useEffect(() => { formInfo(code).then(setInfo, () => setInfo('error')); }, [code]);
   const who = (info && info !== 'error' && info.from_name) || 'The seller';
   const send = async () => {
-    if (!name.trim() || !lic.trim() || !addr.trim()) return setErr('Fill in your full name, licence number and address.');
+    if (!name.trim() || !lic.trim() || !exp || !addr.trim()) return setErr('Fill in your full name, licence number, licence expiry date and address.');
     setBusy(true); setErr('');
     try { await submitForm(code, { full_name: name, licence_no: lic, address: addr, region, licence_class: cls, expires: exp, phone, email }); setDone(true); }
     catch (e: any) { setErr(e.message); }
@@ -43,7 +43,7 @@ export default function BuyerDetails() {
     <Input label="Wildlife licence number" value={lic} onChangeText={setLic} autoCapitalize="characters" />
     <Label t="State or territory" /><Chips opts={REGIONS} v={region ?? ''} on={v => setRegion(region === v ? null : v)} />
     <Input label="Licence class (optional)" value={cls} onChangeText={setCls} placeholder="e.g. Recreational, Advanced" />
-    <DateField optional label="Licence expiry date (optional)" value={exp} onChange={setExp} />
+    <DateField label="Licence expiry date" value={exp} onChange={setExp} />
     <Input label="Address" value={addr} onChangeText={setAddr} autoComplete="street-address" multiline />
     <Input label="Phone (optional)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />
     <Input label="Email (optional)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
