@@ -93,6 +93,10 @@
           "a": "Yes. On the animal's page tap **Make buyer record** under **Buyer record (PDF)**. You can add the buyer's name, licence number and address, the date of sale and a price, or leave them empty and the PDF has lines to write them in. It has the animal's details, genes, parents, photo, your licence details and its whole feeding, shed and weight history. From the home-screen app it opens the share sheet, so you can print, save or send it. It doesn't mark the animal Sold; change its status yourself."
         },
         {
+          "q": "How do I get a buyer's licence details without chasing them?",
+          "a": "In **Hand over several** (choose PDF) or on an animal's **Buyer record**, tap **Send the buyer a form for their details** and send them the link. They fill in their name, licence and address on their phone, with no account needed. Their answers appear under the button: tap **Check for answers**, then **Use these details** to put them on the PDF."
+        },
+        {
           "q": "I've been sent a handover link. What do I do?",
           "a": "Open it, sign in (or create a free account), add your wildlife licence details if asked, and tap **Ask to add to my collection**. When the seller approves, the animal appears in your Animals. You can also type the code on the new-animal screen or Bulk add."
         },

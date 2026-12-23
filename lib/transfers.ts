@@ -153,7 +153,7 @@ export async function shareLink(name: string, code: string): Promise<'shared' | 
   const link = claimLink(code);
   return shareText(link, `Here are the records for ${name}: feeding, sheds, weights and genes. Open this link to add them to your free ${brand.name} account: ${link}`);
 }
-async function shareText(link: string, message: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+export async function shareText(link: string, message: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   if (Platform.OS !== 'web') { try { await Share.share({ message }); return 'shared'; } catch { return 'failed'; } }
   const nav = globalThis.navigator as any;
   if (nav?.share) {

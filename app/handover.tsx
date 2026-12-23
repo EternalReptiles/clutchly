@@ -11,6 +11,7 @@ import { useMorphs } from '../lib/useGenes';
 import { syncFresh, update } from '../lib/store';
 import { Btn, C, Check, Chips, DateField, Input, confirm, notify, s } from '../lib/ui';
 import { NO_LICENCE_TEXT, makeBuyerPdf } from '../lib/buyerPdf';
+import { BuyerFormsCard } from '../lib/BuyerFormsCard';
 import { Loading } from '../lib/Brand';
 import { FROM_KEY, SWAP_TEXT, approveBatch, batchTransfers, cancelBatch, claimLink, createBatch, declineBatch, getLicence, licenceComplete,
   licenceLines, openBatches, shareBatchLink, showCode, type Licence, type Transfer } from '../lib/transfers';
@@ -107,6 +108,7 @@ function NewBatch() {
         <Input label="Buyer's name" value={buyer} onChangeText={setBuyer} />
         <Input label="Buyer's licence number" value={licNo} onChangeText={setLicNo} />
         <Input label="Buyer's address" value={addr} onChangeText={setAddr} />
+        <BuyerFormsCard onUse={x => { setBuyer(x.name); setLicNo(x.licence); setAddr(x.address); }} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={{ flex: 1 }}><DateField label="Date of sale" value={day} onChange={v => setDay(v || today())} /></View>
           <View style={{ flex: 1 }}><Input label="Price (optional)" value={price} onChangeText={setPrice} placeholder={n > 1 ? `e.g. $900 for all ${n}` : 'e.g. $450'} /></View></View>

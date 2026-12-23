@@ -9,6 +9,7 @@ import { Btn, C, Check, DateField, Input, notify, s } from './ui';
 import { useMorphs } from './useGenes';
 import { handoversOf } from './transfers';
 import { NO_LICENCE_TEXT, makeBuyerPdf } from './buyerPdf';
+import { BuyerFormsCard } from './BuyerFormsCard';
 
 export function SaleRecordCard({ animalId }: { animalId: string }) {
   const morphs = useMorphs();
@@ -41,6 +42,7 @@ export function SaleRecordCard({ animalId }: { animalId: string }) {
       <Input label="Buyer's name" value={buyer} onChangeText={setBuyer} />
       <Input label="Buyer's licence number" value={licNo} onChangeText={setLicNo} />
       <Input label="Buyer's address" value={addr} onChangeText={setAddr} />
+      <BuyerFormsCard onUse={x => { setBuyer(x.name); setLicNo(x.licence); setAddr(x.address); }} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><DateField label="Date of sale" value={day} onChange={v => setDay(v || today())} /></View>
         <View style={{ flex: 1 }}><Input label="Price (optional)" value={price} onChangeText={setPrice} placeholder="e.g. $450" /></View></View>
