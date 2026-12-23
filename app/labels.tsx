@@ -16,7 +16,7 @@ import { Btn, C, Check, Chips, Input, notify, s } from '../lib/ui';
 import { Loading } from '../lib/Brand';
 import { LAYOUTS, animalLink, labelLines, labelsHtml, layoutOf, qrSvg, type LabelAnimal } from '../lib/labels';
 import { labelsPdf } from '../lib/labelsPdf';
-import { downloadPdf, inHomeScreenApp, sharePdf } from '../lib/pdfShare';
+import { deliverPdf, inHomeScreenApp } from '../lib/pdfShare';
 
 const LAYOUT_KEY = 'clutchly.labelLayout'; const ALL = 'All species';
 const pt = (mm: number) => Math.round(mm * 72 / 25.4);
@@ -55,7 +55,7 @@ export default function Labels() {
       if (!pdf && !home) return printWeb(html);
       try {
         const blob = labelsPdf(chosen, layout, fmt, sheet ? parseInt(skip, 10) || 0 : 0);
-        if (!(home && await sharePdf(blob, PDF_NAME))) downloadPdf(blob, PDF_NAME);
+        await deliverPdf(blob, PDF_NAME);
       } catch (e: any) { notify('Could not make the PDF', String(e?.message ?? e)); }
       return;
     }
