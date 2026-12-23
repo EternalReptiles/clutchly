@@ -11,7 +11,7 @@
     "iosApiKey": "appl_REPLACE_ME",
     "androidApiKey": "goog_qVhujFzeDwoIcnqUapWwFTFiezj",
     "webApiKey": "rcb_REPLACE_ME",
-    "entitlement": "pro",
+    "entitlement": "clutchly_pro",
     "products": {
       "yearly": "clutchly_pro_yearly",
       "lifetime": "clutchly_pro_lifetime"

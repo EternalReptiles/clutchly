@@ -15,4 +15,5 @@ ok(rowFor(ev('INITIAL_PURCHASE', { entitlement_ids: ['other'] }), U, null, now) 
 ok(rowFor(ev('TEST'), U, null, now) === null, 'TEST event ignored');
 ok(userIds(ev('X', { app_user_id: '$RCAnonymousID:abc', aliases: [U] })).join() === U, 'anonymous ids skipped, alias used');
 ok(concernsPro({ type: 'X', entitlement_id: 'pro' }), 'old single entitlement_id field');
+ok(concernsPro({ type: 'X', entitlement_ids: ['clutchly_pro'] }), 'dashboard entitlement clutchly_pro');
 process.exit(fails ? 1 : 0);

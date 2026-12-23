@@ -108,7 +108,7 @@ If you change them, change them everywhere below and in `brand.json`.
 1. **Create a project** "Clutchly". Add an **App Store app** (bundle ID, upload the `.p8` key from A7 with its key ID and
    issuer ID) and a **Play Store app** (package name, upload the service account JSON from B6).
 2. **Products:** import `clutchly_pro_yearly` and `clutchly_pro_lifetime` from both stores.
-3. **Entitlement:** create one called exactly `pro` and attach all four products (yearly and lifetime, Apple and Google).
+3. **Entitlement:** create one called exactly `clutchly_pro` (the code also accepts `pro`) and attach all four products (yearly and lifetime, Apple and Google).
 4. **Offering:** the `default` offering gets one package, **Annual** (`$rc_annual`), containing the two yearly products.
    Don't add the lifetime product to the offering (it stays hidden; codes unlock it).
 5. **API keys:** Project settings > API keys. Copy the **public** Apple key (`appl_…`) and Google key (`goog_…`) into
@@ -126,7 +126,7 @@ If you change them, change them everywhere below and in `brand.json`.
    2. In RevenueCat: Project settings > Apps > **+ New** > **Web Billing**. Connect your Stripe account when asked,
       set the currency to **AUD**, and add your support email and privacy/terms links (clutchly.com.au/privacy, /terms).
    3. In that Web Billing app add a product with identifier `clutchly_pro_yearly`, type subscription, duration **1 year**,
-      and your price in AUD. Attach it to the `pro` entitlement and to the **Annual** package of the `default` offering
+      and your price in AUD. Attach it to the `clutchly_pro` entitlement and to the **Annual** package of the `default` offering
       (alongside the Apple and Google yearly products).
    4. Copy that app's **public** API key (`rcb_…`) into `brand.json` (`revenuecat.webApiKey`) and publish the website.
    *Why it carries over:* RevenueCat knows each person by their Clutchly account ID on the website and in the apps, and

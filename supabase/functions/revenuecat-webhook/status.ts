@@ -16,8 +16,10 @@ const GRANTS = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANC
   'SUBSCRIPTION_EXTENDED', 'TEMPORARY_ENTITLEMENT_GRANT', 'CANCELLATION', 'BILLING_ISSUE', 'SUBSCRIPTION_PAUSED']);
 // CANCELLATION / BILLING_ISSUE / PAUSED: auto-renew is off or payment is retrying, but the paid period still runs.
 
-export const concernsPro = (e: RcEvent, entitlement = 'pro') =>
-  (e.entitlement_ids ?? (e.entitlement_id ? [e.entitlement_id] : [])).includes(entitlement);
+/** RevenueCat entitlement identifiers that mean Clutchly Pro (the dashboard's is clutchly_pro; 'pro' kept for older setups). */
+export const PRO_ENTITLEMENTS = ['clutchly_pro', 'pro'];
+export const concernsPro = (e: RcEvent, entitlements = PRO_ENTITLEMENTS) =>
+  (e.entitlement_ids ?? (e.entitlement_id ? [e.entitlement_id] : [])).some(x => entitlements.includes(x));
 
 /** The row to write for this event, or null if the event should be ignored (or is older than what we have). */
 export function rowFor(e: RcEvent, userId: string, current: { last_event_at: string | null } | null, now = Date.now()): SubRow | null {
