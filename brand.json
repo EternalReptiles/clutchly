@@ -10,7 +10,8 @@
   "revenuecat": {
     "iosApiKey": "appl_REPLACE_ME",
     "androidApiKey": "goog_qVhujFzeDwoIcnqUapWwFTFiezj",
-    "entitlement": "pro",
+    "webApiKey": "rcb_REPLACE_ME",
+    "entitlement": "clutchly_pro",
     "products": {
       "yearly": "clutchly_pro_yearly",
       "lifetime": "clutchly_pro_lifetime"
@@ -19,6 +20,6 @@
   "_notes": [
     "name, siteUrl, supportEmail and version can change any time (raise version for each store release).",
     "slug, scheme, iosBundleId and androidPackage must NOT change after the first store release.",
-    "revenuecat: public SDK keys (safe in the app) and store product ids. See docs/LAUNCH_CHECKLIST.md."
+    "revenuecat: public SDK keys (safe in the app and website; webApiKey is the Web Billing key, rcb_…) and store product ids. See docs/LAUNCH_CHECKLIST.md."
   ]
 }

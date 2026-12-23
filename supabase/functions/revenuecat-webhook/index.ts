@@ -4,17 +4,19 @@
 // Optional: REVENUECAT_SECRET_API_KEY (RevenueCat secret key, v1). If set, the function asks RevenueCat for each user's
 // current entitlement instead of trusting the single event, which is the most robust (handles any event order).
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
-import { rowFor, userIds, type RcEvent } from './status.ts';
+import { PRO_ENTITLEMENTS, rowFor, userIds, type RcEvent } from './status.ts';
 
-const ENTITLEMENT = 'pro';
+const ENTITLEMENT = 'pro'; // what the subscriptions table calls it
 
 async function fromRevenueCat(userId: string, key: string) {
   const r = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${key}` } });
   if (!r.ok) throw new Error(`RevenueCat ${r.status}`);
-  const ent = (await r.json())?.subscriber?.entitlements?.[ENTITLEMENT];
+  const sub = (await r.json())?.subscriber; const ent = PRO_ENTITLEMENTS.map(k => sub?.entitlements?.[k]).find(Boolean);
   const exp = ent?.expires_date ?? null;
+  // The store it was bought in (APP_STORE, PLAY_STORE, RC_BILLING for the website…), so the app knows where it's managed.
+  const store = ent?.product_identifier ? sub?.subscriptions?.[ent.product_identifier]?.store ?? sub?.non_subscriptions?.[ent.product_identifier]?.[0]?.store ?? null : null;
   return { user_id: userId, entitlement: ENTITLEMENT, active: !!ent && (exp === null || Date.parse(exp) > Date.now()), expires_at: exp,
-    product_id: ent?.product_identifier ?? null, store: null, environment: null, last_event_type: 'REFRESH', last_event_at: new Date().toISOString() };
+    product_id: ent?.product_identifier ?? null, store: store ? String(store).toUpperCase() : null, environment: null, last_event_type: 'REFRESH', last_event_at: new Date().toISOString() };
 }
 
 Deno.serve(async req => {

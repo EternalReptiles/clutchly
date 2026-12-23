@@ -38,7 +38,7 @@ export default function Root() {
   const uid = session?.user.id;
   useEffect(() => { if (uid) refreshPushToken(); }, [uid]);
   // Purchases are linked to the Supabase user id, which is how the webhook knows whose subscription it is.
-  useEffect(() => { if (uid) purchasesLogIn(uid); else if (session === null) purchasesLogOut(); }, [uid, session === null]);
+  useEffect(() => { if (uid) purchasesLogIn(uid, session?.user.email ?? undefined); else if (session === null) purchasesLogOut(); }, [uid, session === null]);
   // Local copy of the user's data (offline mode): load and sync on sign in, drop on sign out.
   useEffect(() => { if (uid) start(uid); else if (session === null) stop(); }, [uid, session === null]);
 

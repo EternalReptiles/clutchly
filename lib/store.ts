@@ -25,8 +25,8 @@ export type State = {
   plan: Plan;
 };
 /** From the server (subscriptions + app_limits). The database enforces the limits; this is for the app's messages. */
-export type Plan = { active: boolean; expiresAt: string | null; productId: string | null; freeAnimals: number };
-export const DEFAULT_PLAN: Plan = { active: false, expiresAt: null, productId: null, freeAnimals: 10 };
+export type Plan = { active: boolean; expiresAt: string | null; productId: string | null; store?: string | null; freeAnimals: number };
+export const DEFAULT_PLAN: Plan = { active: false, expiresAt: null, productId: null, store: null, freeAnimals: 10 };
 
 const keyCol = (t: Table) => (t === 'season_settings' ? 'species' : 'id');
 const keyOf = (t: Table, r: Row) => String(r[keyCol(t)]);
@@ -243,9 +243,9 @@ async function pull() {
   }
   set({ lastSync: max ?? new Date(0).toISOString(), lastDeleteId });
   // Plan status (small; refreshed every sync). Failure keeps the last known plan.
-  const [sub, lim] = await Promise.all([supabase.from('subscriptions').select('active,expires_at,product_id').maybeSingle(),
+  const [sub, lim] = await Promise.all([supabase.from('subscriptions').select('active,expires_at,product_id,store').maybeSingle(),
     supabase.from('app_limits').select('value').eq('key', 'free_animals').maybeSingle()]);
-  if (!sub.error && !lim.error) set({ plan: { active: !!sub.data?.active, expiresAt: sub.data?.expires_at ?? null, productId: sub.data?.product_id ?? null,
+  if (!sub.error && !lim.error) set({ plan: { active: !!sub.data?.active, expiresAt: sub.data?.expires_at ?? null, productId: sub.data?.product_id ?? null, store: sub.data?.store ?? null,
     freeAnimals: lim.data?.value ?? DEFAULT_PLAN.freeAnimals } });
   schedulePersist('meta');
 }
