@@ -136,7 +136,7 @@
         },
         {
           "q": "How do I delete my account?",
-          "a": "In the app, tap the round account button at the top right, then **Delete account**. This permanently deletes your account, animals, records and photos (completed handovers stay in the other person's records). If you can't sign in, email {{SUPPORT_EMAIL}} from the email address on your account and we'll delete it within 30 days. Deleting your account does not cancel a subscription: cancel that in your App Store or Google Play settings."
+          "a": "In the app, tap the round account button at the top right, then **Delete account**. This permanently deletes your account, animals, records and photos (completed handovers stay in the other person's records). If you can't sign in, email {{SUPPORT_EMAIL}} from the email address on your account and we'll delete it within 30 days. Deleting your account does not cancel a subscription: cancel it first (see How do I cancel Pro? below)."
         }
       ]
     },
@@ -149,11 +149,11 @@
         },
         {
           "q": "How do I restore my Pro purchase on a new phone?",
-          "a": "Sign in with the same account, open the Pro screen and tap **Restore purchases**."
+          "a": "Sign in with the same account. Pro belongs to your account, so it's on straight away wherever you sign in, including after subscribing on the website. If you bought it in the app and it isn't showing, open the Pro screen and tap **Restore purchases**."
         },
         {
           "q": "How do I cancel Pro?",
-          "a": "iPhone: Settings > your name > Subscriptions. Android: Google Play > your profile > Payments & subscriptions > Subscriptions. Your data is never deleted when Pro ends."
+          "a": "Cancel it where you subscribed. On the website: sign in at clutchly.com.au, open your account and tap **Manage Pro** > **Manage subscription**. iPhone: Settings > your name > Subscriptions. Android: Google Play > your profile > Payments & subscriptions > Subscriptions. Your data is never deleted when Pro ends."
         }
       ]
     }

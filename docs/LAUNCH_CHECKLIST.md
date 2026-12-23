@@ -121,7 +121,19 @@ If you change them, change them everywhere below and in `brand.json`.
 7. **Recommended:** create a RevenueCat **secret** API key (v1) and add it in Supabase secrets as
    `REVENUECAT_SECRET_API_KEY`. The webhook then asks RevenueCat for each user's current status instead of relying on
    single events.
-8. **Test:** use a sandbox tester (App Store Connect > Users and Access > Sandbox) or a Play licence tester, buy Pro in a
+8. **Website subscriptions (Web Billing, uses Stripe):** you can do this before the apps are in the stores.
+   1. Make a **Stripe** account (stripe.com) for Eternal Reptiles and finish its business and bank details.
+   2. In RevenueCat: Project settings > Apps > **+ New** > **Web Billing**. Connect your Stripe account when asked,
+      set the currency to **AUD**, and add your support email and privacy/terms links (clutchly.com.au/privacy, /terms).
+   3. In that Web Billing app add a product with identifier `clutchly_pro_yearly`, type subscription, duration **1 year**,
+      and your price in AUD. Attach it to the `pro` entitlement and to the **Annual** package of the `default` offering
+      (alongside the Apple and Google yearly products).
+   4. Copy that app's **public** API key (`rcb_…`) into `brand.json` (`revenuecat.webApiKey`) and publish the website.
+   *Why it carries over:* RevenueCat knows each person by their Clutchly account ID on the website and in the apps, and
+   the same webhook (step 6) records Pro in Supabase, so Pro bought on the website also unlocks the apps.
+   Website subscribers manage or cancel from **Account > Manage Pro** on the website, not in Apple or Google settings.
+   Test first with Web Billing's **sandbox** key and Stripe's test card `4242 4242 4242 4242`.
+9. **Test:** use a sandbox tester (App Store Connect > Users and Access > Sandbox) or a Play licence tester, buy Pro in a
    development build, and check Account shows "Clutchly Pro". RevenueCat's webhook page shows each delivery.
 
 ## 7. Store listings
