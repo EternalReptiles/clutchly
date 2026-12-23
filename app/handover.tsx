@@ -32,7 +32,7 @@ function NewBatch() {
   const [from, setFrom] = useState(''); const [notes, setNotes] = useState(false); const [busy, setBusy] = useState(false);
   // Buyer PDF (buyer doesn't use the app): their details, all optional.
   const [buyer, setBuyer] = useState(''); const [licNo, setLicNo] = useState(''); const [addr, setAddr] = useState('');
-  const [day, setDay] = useState(today()); const [price, setPrice] = useState(''); const [markSold, setMarkSold] = useState(true);
+  const [day, setDay] = useState(today()); const [price, setPrice] = useState(''); const [markSold, setMarkSold] = useState(false);
   useFocusEffect(useCallback(() => {
     openBatches().then(setOpen, () => setOpen([]));
     getLicence().then(setLic, () => setLic('error'));
