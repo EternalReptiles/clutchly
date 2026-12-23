@@ -52,7 +52,7 @@ export default function Root() {
   const onboarded = !!session?.user.user_metadata?.onboarded;
   useEffect(() => {
     // (The Pro screen is left alone too: the website's "Get Pro" button sends people there; welcome can wait.)
-    if (!uid || onboarded || ['welcome', 'reset-password', 'claim', 'support', 'paywall'].includes(segments[0] ?? '')) return;
+    if (!uid || onboarded || ['welcome', 'reset-password', 'claim', 'details', 'support', 'paywall'].includes(segments[0] ?? '')) return;
     AsyncStorage.getItem(PENDING_PRO_KEY).then(async pro => {
       if (!pro && !(await AsyncStorage.getItem(`clutchly.onboarded.${uid}`))) router.replace('/welcome');
     }, () => {});
@@ -99,6 +99,8 @@ export default function Root() {
       <Stack.Screen name="reset-password" options={{ title: 'New password' }} />
       {/* A handover link: shows what's being handed over to anyone with the link; accepting needs an account. */}
       <Stack.Screen name="claim/[code]" options={{ title: 'Handover' }} />
+      {/* A buyer details form: a buyer who doesn't use the app fills in their licence details for the seller. */}
+      <Stack.Screen name="details/[code]" options={{ title: 'Your details' }} />
       {/* Help and contact work signed out too (someone who can't sign in needs them most). Named "support", not "help":
           signed out, the router opens the first page in alphabetical order that's allowed, which must stay "login". */}
       <Stack.Screen name="support/index" options={{ title: 'Help' }} />
