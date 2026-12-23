@@ -1,0 +1,39 @@
+# Nightly database backup (free; the Supabase Free plan has no restorable backups).
+# Dumps the whole database, encrypts it with a passphrase, and keeps it as a workflow artifact for 30 days.
+# Nothing is committed to the repository. Setup and restore steps: docs/BACKUPS.md.
+# Needs two repository secrets: SUPABASE_DB_URL (Supabase > Connect > Session pooler URI, with the database password)
+# and BACKUP_PASSPHRASE (a long random passphrase; keep a copy somewhere safe, or the backups can't be opened).
+name: Database backup
+on:
+  schedule: [{ cron: '17 16 * * *' }]   # 16:17 UTC = 2:17 am in Brisbane
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the secrets are set
+        env: { DB: '${{ secrets.SUPABASE_DB_URL }}', PASS: '${{ secrets.BACKUP_PASSPHRASE }}' }
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then echo "::error::Add SUPABASE_DB_URL and BACKUP_PASSPHRASE (see docs/BACKUPS.md)"; exit 1; fi
+      - name: Install the Postgres 17 tools
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump and encrypt
+        env: { DB: '${{ secrets.SUPABASE_DB_URL }}', PASS: '${{ secrets.BACKUP_PASSPHRASE }}' }
+        run: |
+          set -o pipefail
+          f="clutchly-$(date -u +%Y-%m-%d).dump.gpg"
+          # Your data (public), sign-in accounts (auth) and photo records (storage). The photo files themselves live in
+          # Supabase Storage and aren't in the dump.
+          /usr/lib/postgresql/17/bin/pg_dump "$DB" --format=custom --no-owner --no-privileges \
+              --schema=public --schema=auth --schema=storage \
+            | gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o "$f"
+          ls -l "$f"
+          [ "$(stat -c %s "$f")" -gt 10000 ] || { echo "::error::Backup is suspiciously small"; exit 1; }
+          echo "FILE=$f" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ env.FILE }}', path: '${{ env.FILE }}', retention-days: 30, compression-level: 0 }

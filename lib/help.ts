@@ -9,7 +9,10 @@ import { getState } from './store';
 export type HelpItem = { q: string; a: string };
 export type HelpSection = { title: string; items: HelpItem[] };
 const fill = (s: string) => s.replaceAll('{{APP_NAME}}', brand.name).replaceAll('{{SUPPORT_EMAIL}}', brand.supportEmail);
-export const SECTIONS: HelpSection[] = help.sections.map(sec => ({ title: sec.title, items: sec.items.map(i => ({ q: fill(i.q), a: fill(i.a) })) }));
+// In the iPhone and Android apps, an item's "app" answer replaces "a" where the website's answer mentions buying Pro on
+// the website: app stores don't allow apps to point people to other ways to pay.
+const answerFor = (i: { a: string; app?: string }) => (Platform.OS !== 'web' && i.app ? i.app : i.a);
+export const SECTIONS: HelpSection[] = help.sections.map(sec => ({ title: sec.title, items: sec.items.map(i => ({ q: fill(i.q), a: fill(answerFor(i)) })) }));
 
 /** Sections with only the questions matching every word of the search (in the question or answer). */
 export function searchHelp(query: string): HelpSection[] {
