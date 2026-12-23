@@ -51,9 +51,9 @@ export async function submitForm(code: string, a: FormAnswers) {
 }
 export const shareFormLink = (code: string) => shareText(formLink(code),
   `Please fill in your wildlife licence details for my records of the sale (takes a minute, no account needed): ${formLink(code)}`);
-/** The buyer's lines for the PDF: licence number with state, class and expiry; address with phone. */
-export function pdfFields(f: BuyerForm, fmtDate: (d: string) => string) {
-  const extra = [f.region, f.licence_class, f.expires && `expires ${fmtDate(f.expires)}`].filter(Boolean).join(', ');
-  return { name: f.full_name ?? '', licence: (f.licence_no ?? '') + (extra ? ` (${extra})` : ''),
+/** The buyer's fields for the PDF: licence number with state and class, expiry, address with phone. */
+export function pdfFields(f: BuyerForm) {
+  const extra = [f.region, f.licence_class].filter(Boolean).join(', ');
+  return { name: f.full_name ?? '', licence: (f.licence_no ?? '') + (extra ? ` (${extra})` : ''), expires: f.expires,
     address: [f.address, f.phone && `Ph ${f.phone}`].filter(Boolean).join(' · ') };
 }

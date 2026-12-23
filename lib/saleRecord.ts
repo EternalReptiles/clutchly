@@ -42,7 +42,7 @@ export function buildRecord(x: RecordInput, fmt: (d: string) => string, today: s
 }
 
 export const recordFileName = (r: SaleRecord) => `${r.name.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'Animal'} record.pdf`;
-export const BLANK_BUYER = ['Name', 'Licence number', 'Address'];
+export const BLANK_BUYER = ['Name', 'Licence number', 'Licence expiry', 'Address'];
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 /** One record, or several (each starting on a new page), as A4 HTML (phones print it to a PDF with expo-print). */

@@ -15,7 +15,7 @@ import { recordPdf } from './saleRecordPdf';
 import { deliverPdf } from './pdfShare';
 import type { Ev } from './history';
 
-export type BuyerDetails = { name: string; licence: string; address: string; day: string; price: string; includeNotes: boolean };
+export type BuyerDetails = { name: string; licence: string; expires?: string | null; address: string; day: string; price: string; includeNotes: boolean };
 
 /** The cover photo: a data URL on the web (for jsPDF), a signed URL on phones (expo-print loads it). Null if offline. */
 async function coverImage(path: string): Promise<string | null> {
@@ -30,7 +30,7 @@ async function coverImage(path: string): Promise<string | null> {
 export async function makeBuyerPdf(ids: string[], morphs: Record<string, string>, b: BuyerDetails): Promise<{ licence: boolean }> {
   const st = getState(); const name = (id?: string | null) => id ? st.animals.find(x => x.id === id)?.name : undefined;
   const lic = await getLicence().catch(() => null);
-  const buyer = [b.name.trim(), b.licence.trim() && `Licence ${b.licence.trim()}`, b.address.trim()].filter(Boolean) as string[];
+  const buyer = [b.name.trim(), b.licence.trim() && `Licence ${b.licence.trim()}`, b.expires && `Licence expires ${fmt(b.expires)}`, b.address.trim()].filter(Boolean) as string[];
   const recs: SaleRecord[] = [];
   for (const id of ids) {
     const a = st.animals.find(x => x.id === id); if (!a) continue;

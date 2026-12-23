@@ -9,7 +9,7 @@ import { Btn, C, confirm, notify, s } from './ui';
 import { FROM_KEY, showCode } from './transfers';
 import { createBuyerForm, deleteBuyerForm, formLink, myBuyerForms, pdfFields, shareFormLink, type BuyerForm } from './buyerForms';
 
-export function BuyerFormsCard({ onUse }: { onUse: (x: { name: string; licence: string; address: string }) => void }) {
+export function BuyerFormsCard({ onUse }: { onUse: (x: { name: string; licence: string; expires: string | null; address: string }) => void }) {
   const [forms, setForms] = useState<BuyerForm[] | null | 'error'>(null); const [busy, setBusy] = useState(false);
   const load = useCallback(() => myBuyerForms().then(setForms, () => setForms('error')), []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
@@ -39,7 +39,7 @@ export function BuyerFormsCard({ onUse }: { onUse: (x: { name: string; licence: 
         {(f.phone || f.email) && <Text style={{ color: C.ink }}>{[f.phone, f.email].filter(Boolean).join(' · ')}</Text>}
         <Text style={s.mu}>Filled in {fmt(f.submitted_at.slice(0, 10))}</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-          <Btn solid t="Use these details" onPress={() => { onUse(pdfFields(f, fmt)); notify('Buyer details filled in', 'Check them, then make the PDF.'); }} />
+          <Btn solid t="Use these details" onPress={() => { onUse(pdfFields(f)); notify('Buyer details filled in', 'Check them, then make the PDF.'); }} />
           <Btn t="Delete" onPress={() => del(f)} /></View></>
       : <>
         <Text style={{ color: C.ink }}>Waiting for the buyer · {showCode(f.code)}</Text>
