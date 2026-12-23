@@ -39,10 +39,12 @@ const handler = mine => async (path, m, u, body) => {
     await Bu.T('Your licence details').waitFor({ timeout: 15000 }); await Bu.T(/Sam Seller needs your wildlife licence details/).waitFor();
     await buyer.screenshot({ path: `${SP}/bf-2-buyer-form.png`, fullPage: true });
   });
-  await step('buyer: incomplete is refused on the page', buyer, async () => { await Bu.L('Full name (as on your licence)').fill('Jo Buyer'); await Bu.B('Send to Sam Seller').click(); await Bu.T(/Fill in your full name, licence number and address/).waitFor(); });
+  await step('buyer: incomplete is refused on the page', buyer, async () => { await Bu.L('Full name (as on your licence)').fill('Jo Buyer'); await Bu.B('Send to Sam Seller').click(); await Bu.T(/Fill in your full name, licence number, licence expiry date and address/).waitFor(); });
   await step('buyer fills in and sends', buyer, async () => {
-    await Bu.L('Wildlife licence number').fill('WL9988776'); await buyer.getByRole('button', { name: 'QLD' }).first().click();
-    await Bu.L('Licence class (optional)').fill('Advanced'); await Bu.L('Licence expiry date (optional)').fill('2027-06-30'); await Bu.L('Address').fill('2 Gum Tree Rd, Sippy Downs QLD 4556');
+    await Bu.L('Wildlife licence number').fill('WL9988776'); await Bu.L('Address').fill('2 Gum Tree Rd, Sippy Downs QLD 4556');
+    await Bu.B('Send to Sam Seller').click(); await Bu.T(/licence expiry date and address/).waitFor();
+    await Bu.L('Licence expiry date').fill('2027-06-30'); await buyer.getByRole('button', { name: 'QLD' }).first().click();
+    await Bu.L('Licence class (optional)').fill('Advanced');  await Bu.L('Address').fill('2 Gum Tree Rd, Sippy Downs QLD 4556');
     await Bu.L('Phone (optional)').fill('0400 111 222'); await Bu.B('Send to Sam Seller').click(); await Bu.T('Thanks, all done').waitFor({ timeout: 10000 });
     await buyer.screenshot({ path: `${SP}/bf-3-buyer-done.png` });
   });

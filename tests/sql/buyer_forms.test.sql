@@ -17,6 +17,7 @@ set role anon; set request.jwt.claim.sub = '';
 do $$ begin perform count(*) from buyer_forms; raise notice 'FAIL anon can read the table'; exception when others then raise notice 'anon table read refused'; end $$;
 select 'anon info (lowercase, dashed): ' || (buyer_form_info(lower(substr((select v from r where k='f'),1,5) || '-' || substr((select v from r where k='f'),6)))->>'submitted' = 'false');
 do $$ begin perform submit_buyer_form((select v from r where k='f'), 'Jo', '', '2 St'); raise notice 'FAIL incomplete accepted'; exception when others then raise notice 'incomplete refused: %', sqlerrm; end $$;
+do $$ begin perform submit_buyer_form((select v from r where k='f'), 'Jo', 'WL2', '2 St'); raise notice 'FAIL no expiry accepted'; exception when others then raise notice 'no expiry refused: %', sqlerrm; end $$;
 select 'submit: ' || submit_buyer_form((select v from r where k='f'), ' Jo Buyer ', 'WL2', '2 St, Town', 'QLD', 'Advanced', '2027-06-30', '0400 000 000', 'jo@x');
 do $$ begin perform submit_buyer_form((select v from r where k='f'), 'Evil', 'X', 'Y'); raise notice 'FAIL resubmit accepted'; exception when others then raise notice 'resubmit refused: %', sqlerrm; end $$;
 select 'info submitted: ' || (buyer_form_info((select v from r where k='f'))->>'submitted' = 'true');
