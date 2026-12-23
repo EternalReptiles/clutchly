@@ -1,5 +1,5 @@
 {
-  "_about": "Help questions, shown in the app (Account > Help) and on the website's support page (scripts/build_site.mjs). {{APP_NAME}} and {{SUPPORT_EMAIL}} are filled in from brand.json. In answers, **bold** marks button and screen names; a blank line starts a new paragraph.",
+  "_about": "Help questions, shown in the app (Account > Help) and on the website's support page (scripts/build_site.mjs). {{APP_NAME}} and {{SUPPORT_EMAIL}} are filled in from brand.json. In answers, **bold** marks button and screen names; a blank line starts a new paragraph. An item can have \"app\": a different answer shown in the iPhone and Android apps (the website shows \"a\"); used where the website answer mentions buying Pro on the website, which the app stores don't allow apps to point to.",
   "sections": [
     {
       "title": "Getting started",
@@ -149,11 +149,13 @@
         },
         {
           "q": "How do I restore my Pro purchase on a new phone?",
-          "a": "Sign in with the same account. Pro belongs to your account, so it's on straight away wherever you sign in, including after subscribing on the website. If you bought it in the app and it isn't showing, open the Pro screen and tap **Restore purchases**."
+          "a": "Sign in with the same account. Pro belongs to your account, so it's on straight away wherever you sign in, including after subscribing on the website. If you bought it in the app and it isn't showing, open the Pro screen and tap **Restore purchases**.",
+          "app": "Sign in with the same account. Pro belongs to your account, so it's on wherever you sign in. If you bought it in the app and it isn't showing, open the Pro screen and tap **Restore purchases**."
         },
         {
           "q": "How do I cancel Pro?",
-          "a": "Cancel it where you subscribed. On the website: sign in at clutchly.com.au, open your account and tap **Manage Pro** > **Manage subscription**. iPhone: Settings > your name > Subscriptions. Android: Google Play > your profile > Payments & subscriptions > Subscriptions. Your data is never deleted when Pro ends."
+          "a": "Cancel it where you subscribed. On the website: sign in at clutchly.com.au, open your account and tap **Manage Pro** > **Manage subscription**. iPhone: Settings > your name > Subscriptions. Android: Google Play > your profile > Payments & subscriptions > Subscriptions. Your data is never deleted when Pro ends.",
+          "app": "iPhone: Settings > your name > Subscriptions. Android: Google Play > your profile > Payments & subscriptions > Subscriptions. If you didn't subscribe in this app, cancel it where you subscribed. Your data is never deleted when Pro ends."
         }
       ]
     }
