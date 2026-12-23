@@ -42,7 +42,7 @@ const handler = mine => async (path, m, u, body) => {
   await step('buyer: incomplete is refused on the page', buyer, async () => { await Bu.L('Full name (as on your licence)').fill('Jo Buyer'); await Bu.B('Send to Sam Seller').click(); await Bu.T(/Fill in your full name, licence number and address/).waitFor(); });
   await step('buyer fills in and sends', buyer, async () => {
     await Bu.L('Wildlife licence number').fill('WL9988776'); await buyer.getByRole('button', { name: 'QLD' }).first().click();
-    await Bu.L('Licence class (optional)').fill('Advanced'); await Bu.L('Address').fill('2 Gum Tree Rd, Sippy Downs QLD 4556');
+    await Bu.L('Licence class (optional)').fill('Advanced'); await Bu.L('Licence expiry date (optional)').fill('2027-06-30'); await Bu.L('Address').fill('2 Gum Tree Rd, Sippy Downs QLD 4556');
     await Bu.L('Phone (optional)').fill('0400 111 222'); await Bu.B('Send to Sam Seller').click(); await Bu.T('Thanks, all done').waitFor({ timeout: 10000 });
     await buyer.screenshot({ path: `${SP}/bf-3-buyer-done.png` });
   });
@@ -53,6 +53,7 @@ const handler = mine => async (path, m, u, body) => {
     const v = async l => S.L(l).inputValue();
     if (await v("Buyer's name") !== 'Jo Buyer') throw new Error('name ' + await v("Buyer's name"));
     if (await v("Buyer's licence number") !== 'WL9988776 (QLD, Advanced)') throw new Error('licence ' + await v("Buyer's licence number"));
+    if (await v("Buyer's licence expiry (optional)") !== '2027-06-30') throw new Error('expiry ' + await v("Buyer's licence expiry (optional)"));
     if (await v("Buyer's address") !== '2 Gum Tree Rd, Sippy Downs QLD 4556 · Ph 0400 111 222') throw new Error('address ' + await v("Buyer's address"));
     await S.T('Jo Buyer').scrollIntoViewIfNeeded(); await seller.screenshot({ path: `${SP}/bf-4-seller-answers.png` });
   });

@@ -32,7 +32,7 @@ function NewBatch() {
   const [mode, setMode] = useState<Mode>(LINK);
   const [from, setFrom] = useState(''); const [notes, setNotes] = useState(false); const [busy, setBusy] = useState(false);
   // Buyer PDF (buyer doesn't use the app): their details, all optional.
-  const [buyer, setBuyer] = useState(''); const [licNo, setLicNo] = useState(''); const [addr, setAddr] = useState('');
+  const [buyer, setBuyer] = useState(''); const [licNo, setLicNo] = useState(''); const [licExp, setLicExp] = useState<string | null>(null); const [addr, setAddr] = useState('');
   const [day, setDay] = useState(today()); const [price, setPrice] = useState(''); const [markSold, setMarkSold] = useState(false);
   useFocusEffect(useCallback(() => {
     openBatches().then(setOpen, () => setOpen([]));
@@ -57,7 +57,7 @@ function NewBatch() {
     try {
       // In the order shown on screen.
       const ids = rows.filter(a => picked.has(a.id)).map(a => a.id);
-      const x = await makeBuyerPdf(ids, morphs, { name: buyer, licence: licNo, address: addr, day, price, includeNotes: notes });
+      const x = await makeBuyerPdf(ids, morphs, { name: buyer, licence: licNo, expires: licExp, address: addr, day, price, includeNotes: notes });
       if (markSold) { for (const id of ids) update('animals', id, { status: 'Sold' }); setPicked(new Set()); }
       notify('PDF made', `${ids.length === 1 ? 'The record' : `Records for ${ids.length} animals`}${markSold ? `, and ${ids.length === 1 ? 'it\'s' : 'they\'re'} marked Sold` : ''}.${x.licence ? '' : ` ${NO_LICENCE_TEXT}`}`);
     } catch (e: any) { notify('Couldn\'t make the PDF', String(e?.message ?? e)); }
@@ -107,8 +107,9 @@ function NewBatch() {
         <Text style={s.mu}>Left empty, the PDF has lines to write them in.</Text>
         <Input label="Buyer's name" value={buyer} onChangeText={setBuyer} />
         <Input label="Buyer's licence number" value={licNo} onChangeText={setLicNo} />
+        <DateField optional label="Buyer's licence expiry (optional)" value={licExp} onChange={setLicExp} />
         <Input label="Buyer's address" value={addr} onChangeText={setAddr} />
-        <BuyerFormsCard onUse={x => { setBuyer(x.name); setLicNo(x.licence); setAddr(x.address); }} />
+        <BuyerFormsCard onUse={x => { setBuyer(x.name); setLicNo(x.licence); setLicExp(x.expires); setAddr(x.address); }} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={{ flex: 1 }}><DateField label="Date of sale" value={day} onChange={v => setDay(v || today())} /></View>
           <View style={{ flex: 1 }}><Input label="Price (optional)" value={price} onChangeText={setPrice} placeholder={n > 1 ? `e.g. $900 for all ${n}` : 'e.g. $450'} /></View></View>
