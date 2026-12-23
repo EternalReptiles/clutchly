@@ -31,9 +31,16 @@ const data = {
     const pages = (txt.match(/\/Type \/Page\b/g) || []).length; if (pages !== 3) throw new Error('pages ' + pages);
     await T('PDF made').waitFor({ timeout: 5000 }).catch(() => {});
   });
-  await step('marked Sold', async () => {
-    const sold = writes.filter(w => w.table === 'animals' && /"status":"Sold"/.test(w.body ?? '')).length; if (sold < 1) throw new Error('no Sold update sent: ' + writes.length);
+  const soldWrites = () => writes.filter(w => w.table === 'animals' && /"status":"Sold"/.test(w.body ?? '')).length;
+  await step('not marked Sold unless asked (box starts unticked)', async () => {
+    await pg.waitForTimeout(1500); if (soldWrites()) throw new Error('marked Sold without the box ticked');
     if (!logs.some(l => /^DIALOG: PDF made/.test(l))) throw new Error('no confirmation');
+  });
+  await step('ticking Mark them Sold marks them Sold', async () => {
+    await pg.getByRole('checkbox', { name: 'Mark them Sold' }).and(live).first().click();
+    const dl = pg.waitForEvent('download', { timeout: 20000 }); await B('Make PDF for 3 animals').click(); await dl;
+    for (let i = 0; i < 20 && !soldWrites(); i++) await pg.waitForTimeout(250);
+    if (soldWrites() < 1) throw new Error('no Sold update sent: ' + writes.length);
   });
   await step('single animal page: buyer record still works', async () => {
     await pg.goto('http://localhost:8099/animal/a4', { waitUntil: 'networkidle' }); await B('Make buyer record').click();
