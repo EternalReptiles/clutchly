@@ -12,6 +12,7 @@ import { SyncPill } from '../lib/SyncPill';
 import { purchasesLogIn, purchasesLogOut } from '../lib/purchases';
 import { C, serif } from '../lib/ui';
 import { PENDING_ANIMAL_KEY, PENDING_PRO_KEY } from '../lib/labels';
+import { PdfReady } from '../lib/PdfReady';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Web: the animal a page was opened on (a scanned label's link), so it can be opened after signing in.
@@ -62,6 +63,7 @@ export default function Root() {
   if (session === undefined) return <StatusBar style="dark" />;
   return (<>
     <StatusBar style="dark" />
+    <PdfReady />
     <Stack screenOptions={({ navigation }) => ({
       headerStyle: { backgroundColor: C.bg }, headerTintColor: C.ink, headerShadowVisible: false,
       headerTitleStyle: { fontFamily: serif, color: C.ink }, contentStyle: { backgroundColor: C.bg },
