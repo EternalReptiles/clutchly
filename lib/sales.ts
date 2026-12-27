@@ -3,7 +3,7 @@
 import { supabase } from './supabase';
 
 export type SaleAnimal = { id: string; name: string; species: string };
-export type Sale = { id: string; kind: 'pdf' | 'handover'; ref: string | null; sold_on: string; animals: SaleAnimal[];
+export type Sale = { id: string; kind: 'pdf' | 'handover' | 'manual'; ref: string | null; sold_on: string; animals: SaleAnimal[];
   buyer: { name?: string; licence?: string; expires?: string | null; address?: string } | null; price: number | null; price_text: string | null };
 
 /** The first amount in what was typed: "$1,200" → 1200, "$900 for all 3" → 900, "" → null. */
@@ -18,8 +18,8 @@ export async function listSales(): Promise<Sale[]> {
   if (r.error) throw new Error(r.error.message);
   return (r.data as any[]).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) }));
 }
-export async function recordPdfSale(animals: SaleAnimal[], soldOn: string, buyer: Sale['buyer'], priceText: string) {
-  const r = await supabase.from('sales').insert({ kind: 'pdf', sold_on: soldOn, animals, buyer, price: parsePrice(priceText), price_text: priceText.trim() || null });
+export async function recordPdfSale(animals: SaleAnimal[], soldOn: string, buyer: Sale['buyer'], priceText: string, kind: 'pdf' | 'manual' = 'pdf') {
+  const r = await supabase.from('sales').insert({ kind, sold_on: soldOn, animals, buyer, price: parsePrice(priceText), price_text: priceText.trim() || null });
   if (r.error) throw new Error(r.error.message);
 }
 /** A handover's price (null clears it). */

@@ -2,7 +2,7 @@
 // a handover gets a price there; totals add up; the CSVs download.   node tests/sales.mock.e2e.js <dir>  (web build on :8099)
 const { chromium } = require('playwright'); const fs = require('fs');
 const SP = process.argv[2]; const { mockSupabase, A, UID } = require('./mockSupabase.cjs');
-const data = { animals: [A('a1', 'ER101'), A('a2', 'ER102', { sex: 'Male' }), A('a3', 'ER103')], events: [] };
+const data = { animals: [A('a1', 'ER101'), A('a2', 'ER102', { sex: 'Male' }), A('a3', 'ER103'), A('a4', 'ER104', { status: 'Sold' })], events: [] };
 const sales = []; let n = 0;
 const transfers = [{ code: 'HAND012345', animal_id: 'a9', new_animal_id: null, seller_id: UID, accepted_by: 'u2', requested_by: 'u2', animal_name: 'ER099', species: 'Carpet python',
   created_at: '2026-12-01T00:00:00Z', expires_at: '2027-01-01T00:00:00Z', accepted_at: '2026-12-10T02:00:00Z', seller_licence: { full_name: 'Sam Seller', licence_no: 'WL123' },
@@ -47,15 +47,22 @@ const handle = async (path, m, u, body) => {
     const h = sales.find(x => x.kind === 'handover'); if (!h || h.ref !== 'HAND012345' || h.price !== 450) throw new Error(JSON.stringify(sales));
     await pg.screenshot({ path: `${SP}/sa-2-priced.png`, fullPage: true });
   });
+  await step('an animal marked Sold earlier can be added by hand', async () => {
+    await T('Sold, not in your records yet (1)').waitFor(); await B('Add sale').click();
+    await L('Buyer (optional)').fill('Old Buyer'); await L('Price (optional)').fill('300'); await B('Add to records').click();
+    await T(/added by hand/).waitFor({ timeout: 10000 }); await T(/Sold 4 animals · \$1,950$/).waitFor();
+    if (await pg.getByText(/not in your records yet/).count()) throw new Error('still listed as missing');
+    const m = sales.find(x => x.kind === 'manual'); if (!m || m.price !== 300 || m.animals[0].name !== 'ER104' || m.buyer.name !== 'Old Buyer') throw new Error(JSON.stringify(sales));
+  });
   await step('sales CSV downloads with prices', async () => {
     const dl = pg.waitForEvent('download', { timeout: 10000 }); await B('Download CSV (Excel)').click(); const d = await dl;
     const txt = fs.readFileSync(await d.path(), 'utf8'); const rows = txt.trim().split('\r\n');
-    if (rows.length !== 3 || !/"Price \(\$\)"/.test(rows[0]) || !rows.some(r => r.includes('"ER101; ER102"') && r.includes('"1200"')) || !rows.some(r => r.includes('"ER099"') && r.includes('"450"'))) throw new Error(txt);
+    if (rows.length !== 4 || !/"Price \(\$\)"/.test(rows[0]) || !rows.some(r => r.includes('"ER101; ER102"') && r.includes('"1200"')) || !rows.some(r => r.includes('"ER099"') && r.includes('"450"'))) throw new Error(txt);
   });
   await step('animals CSV downloads from Account', async () => {
     await pg.goto('http://localhost:8099/account', { waitUntil: 'networkidle' });
     const dl = pg.waitForEvent('download', { timeout: 10000 }); await B('Download animals (CSV)').click(); const d = await dl;
-    const txt = fs.readFileSync(await d.path(), 'utf8'); if (txt.trim().split('\r\n').length !== 4 || !txt.includes('"ER103"')) throw new Error(txt);
+    const txt = fs.readFileSync(await d.path(), 'utf8'); if (txt.trim().split('\r\n').length !== 5 || !txt.includes('"ER103"')) throw new Error(txt);
     await B('Email me when a buyer responds').or(pg.getByLabel('Email me when a buyer responds')).first().waitFor();
   });
   console.log(logs.filter(l => !/^DIALOG: PDF made/.test(l)).join('\n')); console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); await b.close(); process.exit(fails ? 1 : 0);

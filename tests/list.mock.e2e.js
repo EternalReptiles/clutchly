@@ -27,6 +27,7 @@ const data = {
   await step('sign in (fake), open Animals', async () => { await L('Email').fill('mock@example.com'); await L('Password').fill('whatever-1'); await B('Sign in').click();
     await T('Feeds due now').waitFor({ timeout: 15000 }); await pg.getByRole('tab', { name: 'Animals' }).click(); await T('ER10', { exact: true }).waitFor(); });
   await step('default: owned only, by ID; sold behind a button', async () => { const x = await list(); if (x !== 'ER2,ER3,ER10') throw new Error(x);
+    if (await pg.getByRole('button', { name: 'Sold animals (1)', exact: true }).and(live).count() !== 2) throw new Error('want the Sold button at the top and the bottom');
     await B('Sold animals (1)').click(); await T('Showing sold animals').waitFor(); const y = await list(); if (y !== 'ER4') throw new Error('sold view ' + y);
     await pg.screenshot({ path: `${SP}/ls-sold.png` }); await B('Back to my animals').click(); await T('ER10', { exact: true }).waitFor();
     if (await list() !== 'ER2,ER3,ER10') throw new Error('back ' + await list()); });
