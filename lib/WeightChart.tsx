@@ -33,8 +33,10 @@ export function WeightChart({ points }: { points: { date: string; grams: number 
   };
   const last = geo?.xy[geo.xy.length - 1]; const shown = sel != null && geo ? geo.xy[sel] : null;
   const first = points[0], end = points[points.length - 1], change = end.grams - first.grams;
+  // Average change a month, once the weights span at least a month.
+  const months = (t(end.date) - t(first.date)) / (30.44 * 864e5); const perMonth = months >= 1 ? Math.round(change / months) : null;
   return (<View>
-    <Text style={s.mu}>{shown ? `${fmt(shown.date)} · ${shown.grams} g` : `${first.grams} g → ${end.grams} g (${change >= 0 ? '+' : ''}${change} g) since ${fmt(first.date)}`}</Text>
+    <Text style={s.mu}>{shown ? `${fmt(shown.date)} · ${shown.grams} g` : `${first.grams} g → ${end.grams} g (${change >= 0 ? '+' : ''}${change} g) since ${fmt(first.date)}${perMonth != null ? ` · about ${perMonth >= 0 ? '+' : ''}${perMonth} g a month` : ''}`}</Text>
     <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ height: H, marginTop: 4 }}
       onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={pick} onResponderMove={pick}
       onResponderRelease={() => setTimeout(() => setSel(null), 2500)} accessible accessibilityRole="image"

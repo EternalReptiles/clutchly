@@ -8,33 +8,13 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import { fmt, today } from '../lib/logic';
 import { Btn, C, Card, DateField, Input, confirm, notify, s } from '../lib/ui';
-import { allTransfers, licenceLines, type Transfer } from '../lib/transfers';
+import { allTransfers } from '../lib/transfers';
+import { entries, type Entry } from '../lib/records';
 import { deleteSale, financialYear, listSales, money, parsePrice, recordPdfSale, setHandoverPrice, setSalePrice, totalBetween, type Sale } from '../lib/sales';
 import { useCollection } from '../lib/derived';
+import { listExpenses, spentBetween, type Expense } from '../lib/expenses';
 import { saveTextFile, toCsv } from '../lib/saveFile';
 import { APP_NAME } from '../lib/brand';
-
-/** One line in the list: a handover (either way) or a PDF sale. */
-type Entry = { key: string; day: string; dir: 'Sold' | 'Bought'; how: 'Handover' | 'Buyer PDF' | 'Added by hand'; animals: { id: string | null; name: string; species: string | null }[];
-  other: string[]; otherLabel: string; price: number | null; priceText: string | null; transfer?: Transfer; sale?: Sale; note?: string };
-
-function entries(rows: Transfer[], sales: Sale[], uid: string): Entry[] {
-  const priceOf = new Map(sales.filter(x => x.kind === 'handover' && x.ref).map(x => [x.ref!, x]));
-  const hand: Entry[] = rows.map(t => {
-    const out = t.seller_id === uid || t.accepted_by !== uid; const other = out ? t.buyer_licence : t.seller_licence; const p = priceOf.get(t.code);
-    return { key: t.code, day: t.accepted_at!.slice(0, 10), dir: out ? 'Sold' : 'Bought', how: 'Handover',
-      animals: [{ id: out ? t.animal_id : t.new_animal_id, name: t.animal_name ?? 'Animal', species: t.species }],
-      otherLabel: out ? 'Buyer' : 'Seller',
-      other: other ? licenceLines(other) : [!out && t.from_name ? `${t.from_name} (no licence details: handed over before they were required)` : 'No licence details (handed over before they were required)'],
-      price: p?.price ?? null, priceText: null, transfer: t,
-      note: (out ? t.seller_licence : t.buyer_licence) ? `They received your details (licence ${(out ? t.seller_licence : t.buyer_licence)!.licence_no ?? ''}).` : undefined };
-  });
-  const pdf: Entry[] = sales.filter(x => x.kind !== 'handover').map(x => ({ key: x.id, day: x.sold_on, dir: 'Sold', how: x.kind === 'pdf' ? 'Buyer PDF' : 'Added by hand',
-    animals: x.animals.map(a => ({ id: a.id, name: a.name, species: a.species })), otherLabel: 'Buyer',
-    other: x.buyer ? [x.buyer.name, x.buyer.licence && `Licence ${x.buyer.licence}`, x.buyer.expires && `Licence expires ${fmt(x.buyer.expires)}`, x.buyer.address].filter(Boolean) as string[] : [],
-    price: x.price, priceText: x.price_text, sale: x }));
-  return [...hand, ...pdf].sort((a, b) => b.day.localeCompare(a.day));
-}
 
 function recordsCsv(list: Entry[]) {
   return toCsv(['Date', 'Sold or bought', 'How', 'Animals', 'Species', 'Number of animals', 'Other person', 'Their licence and address', 'Price ($)', 'Price as written'],
@@ -46,11 +26,12 @@ export default function Records() {
   const r = useRouter(); const [list, setList] = useState<Entry[] | null>(null); const { animals } = useCollection();
   // Sold animals not in any sale or handover yet (sold before sales were recorded, or marked Sold on their page).
   const [adding, setAdding] = useState(''); const [addDay, setAddDay] = useState(today()); const [addBuyer, setAddBuyer] = useState(''); const [addPrice, setAddPrice] = useState('');
-  const [editing, setEditing] = useState(''); const [val, setVal] = useState('');
+  const [editing, setEditing] = useState(''); const [val, setVal] = useState(''); const [spent, setSpent] = useState<Expense[]>([]);
   const load = useCallback(async () => {
     const { data } = await supabase.auth.getSession(); const uid = data.session?.user.id ?? '';
     try {
-      const [rows, sales] = await Promise.all([allTransfers(), listSales().catch(() => [] as Sale[])]);
+      const [rows, sales, ex] = await Promise.all([allTransfers(), listSales().catch(() => [] as Sale[]), listExpenses().catch(() => [] as Expense[])]);
+      setSpent(ex);
       setList(entries(rows, sales, uid));
     } catch (e: any) { notify('Could not load', e.message); setList([]); }
   }, []);
@@ -80,11 +61,14 @@ export default function Records() {
   const t = today(); const fy = financialYear(t); const year = t.slice(0, 4);
   const sum = (dir: Entry['dir'], from: string, to: string) => totalBetween(list.filter(e => e.dir === dir).map(e => ({ day: e.day, animals: e.animals.length, price: e.price })), from, to);
   const line = (label: string, from: string, to: string) => {
-    const a = sum('Sold', from, to), b = sum('Bought', from, to);
-    if (!a.animals && !b.animals) return null;
+    const a = sum('Sold', from, to), b = sum('Bought', from, to), c = spentBetween(spent, from, to);
+    if (!a.animals && !b.animals && !c.count) return null;
+    const profit = a.money - b.money - c.total;
     return <View style={{ marginTop: 6 }}><Text style={{ color: C.ink, fontWeight: '700' }}>{label}</Text>
       {a.animals > 0 && <Text style={{ color: C.ink }}>Sold {a.animals} animal{a.animals === 1 ? '' : 's'} · {money(a.money)}{a.unpriced ? <Text style={s.mu}> ({a.unpriced} without a price)</Text> : null}</Text>}
-      {b.animals > 0 && <Text style={{ color: C.ink }}>Bought {b.animals} animal{b.animals === 1 ? '' : 's'} · {money(b.money)}{b.unpriced ? <Text style={s.mu}> ({b.unpriced} without a price)</Text> : null}</Text>}</View>;
+      {b.animals > 0 && <Text style={{ color: C.ink }}>Bought {b.animals} animal{b.animals === 1 ? '' : 's'} · {money(b.money)}{b.unpriced ? <Text style={s.mu}> ({b.unpriced} without a price)</Text> : null}</Text>}
+      {c.count > 0 && <Text style={{ color: C.ink }}>Expenses · {money(c.total)}</Text>}
+      <Text style={{ color: C.ink, fontWeight: '700' }}>{profit >= 0 ? 'Profit' : 'Loss'} {money(Math.abs(profit))}</Text></View>;
   };
   const text = () => list.map(e => [`${fmt(e.day)} · ${e.dir}: ${e.animals.map(a => a.name).join(', ')}${e.price != null ? ` · ${money(e.price)}` : ''}`,
     `${e.otherLabel}: ${e.other.join(', ') || 'not recorded'}`].join('\n')).join('\n\n');
@@ -97,8 +81,9 @@ export default function Records() {
 
   return (<ScrollView style={s.page} keyboardShouldPersistTaps="handled">
     <Text style={s.mu}>Animals you've handed over or received with a handover link, and sales made with a buyer PDF (when you tick Mark them Sold).</Text>
-    {list.length > 0 && <Card>{line(`This financial year (${fy.label})`, fy.from, fy.to)}{line(`This calendar year (${year})`, `${year}-01-01`, `${year}-12-31`)}
-      {!line(`x`, fy.from, fy.to) && !line('x', `${year}-01-01`, `${year}-12-31`) && <Text style={s.mu}>No sales or purchases this year yet.</Text>}</Card>}
+    <Card>{line(`This financial year (${fy.label})`, fy.from, fy.to)}{line(`This calendar year (${year})`, `${year}-01-01`, `${year}-12-31`)}
+      {!line(`x`, fy.from, fy.to) && !line('x', `${year}-01-01`, `${year}-12-31`) && <Text style={s.mu}>No sales, purchases or expenses this year yet.</Text>}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}><Btn t="Expenses" onPress={() => r.push('/expenses')} /><Btn t="Licence record report" onPress={() => r.push('/record-report')} /></View></Card>
     {missing.length > 0 && <Card><Text style={s.h}>Sold, not in your records yet ({missing.length})</Text>
       <Text style={s.mu}>Marked Sold before sales were recorded here, or on their own page. Add each one with its date, buyer and price.</Text>
       {missing.map(a => <View key={a.id} style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: C.bd, paddingTop: 8 }}>

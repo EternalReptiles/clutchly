@@ -47,6 +47,13 @@ const handle = async (path, m, u, body) => {
     await pg.goto('http://localhost:8099/animal/h3', { waitUntil: 'networkidle' }); await T('ER52').waitFor({ timeout: 10000 }); await pg.waitForTimeout(800);
     if (await pg.getByText('On your waitlist').count()) throw new Error('shown on a male');
   });
+  await step('Message opens a text to them', async () => {
+    await pg.goto('http://localhost:8099/waitlist', { waitUntil: 'networkidle' }); await T('Jo Keen').waitFor({ timeout: 10000 });
+    const opened = []; await pg.exposeFunction('__open', u => opened.push(u)).catch(() => {});
+    await pg.evaluate(() => { window.open = (u) => { window.__open(String(u)); return null; }; });
+    await B('Message').click(); await pg.waitForTimeout(800);
+    if (!opened.some(u => u.startsWith('sms:0400000111') && decodeURIComponent(u).includes("I've got 2 animals (ER1, ER51) that match"))) throw new Error(JSON.stringify(opened) + logs.join('|'));
+  });
   await step('Done moves them off the list', async () => {
     await pg.goto('http://localhost:8099/waitlist', { waitUntil: 'networkidle' }); await T('Jo Keen').waitFor({ timeout: 10000 }); await B('Done').click();
     await B('Done (1)').waitFor(); if (!wl[0].done_at) throw new Error('not saved');

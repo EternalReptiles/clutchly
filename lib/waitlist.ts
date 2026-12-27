@@ -72,3 +72,19 @@ export async function joinWaitlist(code: string, a: { name: string; contact: str
 }
 export const shareJoinLink = (code: string, who: string) => shareText(joinLink(code),
   `Want to be first to hear when I have an animal you're after? Join my waitlist (takes a minute, no account needed): ${joinLink(code)}`);
+
+/** How to reach someone from their contact: an email, a phone number (text message), or something else (copy). */
+export function contactKind(c: string | null): { kind: 'email' | 'sms' | 'other'; to: string } {
+  const t = (c ?? '').trim(); const email = t.match(/[^\s@]+@[^\s@]+\.[^\s@]+/);
+  if (email) return { kind: 'email', to: email[0] };
+  const digits = t.replace(/[^\d+]/g, '');
+  if (/^\+?\d{8,15}$/.test(digits) && !/[a-z]/i.test(t.replace(/ph(one)?|mob(ile)?|:/gi, ''))) return { kind: 'sms', to: digits };
+  return { kind: 'other', to: t };
+}
+/** A message offering someone on the waitlist an animal (or animals) that matches what they're after. */
+export function offerText(w: Pick<Wait, 'name' | 'species' | 'sex' | 'wants'>, animals: { name: string; sex: string; species: string; morph?: string }[]) {
+  const first = w.name.trim().split(/\s+/)[0];
+  const one = (a: typeof animals[number]) => [a.sex !== 'Unknown' ? a.sex.toLowerCase() : '', a.morph || '', a.species].filter(Boolean).join(' ');
+  const what = animals.length === 1 ? `a ${one(animals[0])} (${animals[0].name})` : `${animals.length} animals (${animals.map(a => a.name).join(', ')})`;
+  return `Hi ${first}, you're on my waitlist for ${wantText(w).replace(/^Female |^Male /, s => s.toLowerCase())}. I've got ${what} that ${animals.length === 1 ? 'matches' : 'match'}. Are you still interested?`;
+}
