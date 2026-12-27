@@ -2,7 +2,7 @@
 // Pure (unit-tested in tests/overview.test.js); works from the local store, so it works offline.
 import { addDays, diffDays, estimates, feedHold, incubationDay, isPaused, nextFeed, seasonFor, type Animal, type FeedHold, type Pairing, type Season, isOwned } from './logic';
 
-export type Ev = { animal_id: string; kind: string; on_date: string; ok: boolean | null; created_at?: string };
+export type Ev = { animal_id: string; kind: string; on_date: string; ok: boolean | null; created_at?: string; grams?: number | null };
 export type DayItem =
   | { kind: 'feed'; animals: Animal[] }
   | { kind: 'prelay' | 'lay' | 'hatch'; pairing: Pairing; female?: Animal; male?: Animal }
@@ -64,6 +64,17 @@ export function overview(animals: Animal[], events: Ev[], pairings: Pairing[], s
     const offered = f.filter(e => e.ok !== null); // Not offered entries don't break or extend a streak
     let n = 0; while (n < offered.length && offered[n].ok === false) n++;
     if (n >= 3) attention.push({ text: `${a.name} has refused ${n} feeds in a row`, animalId: a.id });
+  }
+  // Weight loss: the latest weight (in the last 60 days) is 10% or more below the one before it. Not when a female laid
+  // between the two weighings, which accounts for the drop.
+  const weighed = new Map<string, Ev[]>();
+  for (const e of events) if (e.kind === 'weight' && e.grams && e.grams > 0) (weighed.get(e.animal_id) ?? weighed.set(e.animal_id, []).get(e.animal_id)!).push(e);
+  for (const a of active) {
+    const w = (weighed.get(a.id) ?? []).sort((x, y) => y.on_date.localeCompare(x.on_date) || (y.created_at ?? '').localeCompare(x.created_at ?? ''));
+    if (w.length < 2 || diffDays(t, w[0].on_date) > 60) continue;
+    const [now, prev] = w; const drop = (prev.grams! - now.grams!) / prev.grams!;
+    const laid = pairings.some(p => p.female_id === a.id && p.laid && p.laid > prev.on_date && p.laid <= now.on_date);
+    if (drop >= 0.1 && !laid) attention.push({ text: `${a.name} has lost ${Math.round(drop * 100)}% of its weight (${prev.grams} g to ${now.grams} g)`, animalId: a.id });
   }
   // Estimated dates that have passed with nothing recorded (up to 30 days back).
   for (const o of open) {

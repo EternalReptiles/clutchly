@@ -56,6 +56,18 @@
         {
           "q": "What size food should my snake be on?",
           "a": "Log a weight and the snake's page shows a **Food size guide** under Growth: about 10–15% of its body weight a meal, with the usual rodent size (e.g. weaner rat). If the food it last took looks smaller than that, it says it looks ready to size up. It's a guide only: adults often eat smaller meals or less often, so go by body condition."
+        },
+        {
+          "q": "How often are hatchlings fed?",
+          "a": "At least once a week. Animals that are unsexed, or under 6 months old, go no longer than 7 days between feeds, even if your species routine is longer. A new hatchling's first feed is due a week after its hatch date. To use a different interval, set **Feed every N days** on its page."
+        },
+        {
+          "q": "Will Clutchly warn me if an animal loses weight?",
+          "a": "Yes. If an animal's latest weight (logged in the last 60 days) is 10% or more below the one before, it's listed under **Needs a look** on the Overview. Not when a female laid between the two weighings."
+        },
+        {
+          "q": "What's the quickest way to log feeds at the rack?",
+          "a": "**Animals > Scan**, then point the camera at an enclosure's label. You get that animal's last feed, when it's next due, and Fed, Refused, In shed, Shed, Cleaned and weight buttons. The food is filled in from its last meal. Tap **Scan next label** to move to the next enclosure."
         }
       ]
     },
@@ -93,6 +105,18 @@
         {
           "q": "Is there a calendar?",
           "a": "Yes: **Open calendar** on the Overview, or **Animals > Calendar**. It shows the coming weeks day by day: each animal's next feed, expected pre-lay sheds, lays and hatches, treatment doses, cleans, and pairing season and feeding pause dates. Anything already overdue is listed under today."
+        },
+        {
+          "q": "How do I set an animal's parents?",
+          "a": "On its page, under Hatch date: **Set mother** and **Set father**, then Save. To set the same parents for several animals at once, use **Animals > Set parents**: choose the mother and father, tick the offspring, and save. Hatchlings created from a pairing are linked automatically."
+        },
+        {
+          "q": "Where's an animal's breeding history?",
+          "a": "On its page, under **Breeding record**: every pairing it's been in, with clutch size, fertile eggs, hatchlings recorded, fertile and hatch rates, and for females the usual time between clutches."
+        },
+        {
+          "q": "Can Clutchly update hets when a visual hatches?",
+          "a": "Yes. When a hatchling shows a recessive gene (e.g. Albino), both parents must carry it. Its page shows **Proves a het**: one tap records each parent as het (if they were possible het or not recorded) and updates its clutchmates' possible het odds to match."
         }
       ]
     },

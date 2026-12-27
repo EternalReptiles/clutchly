@@ -68,4 +68,13 @@ ok(buildDigest(today, all, hb, [], hp)[0]?.body === '2 animals due to feed today
   ok(careMessage(t, [A('N', 'Female', 'Carpet', t)], se, { health: [], food: [] })?.body === '1 enclosure to clean: N', 'never cleaned: due');
   ok(buildDigest(t, { ...all, feed_due: false, care_due: false }, an, se, [], care).length === 0, 'care switch off: nothing');
   ok(buildDigest(t, { ...all, feed_due: false, care_due: true }, an, se, [], care).some(x => x.kind === 'care'), 'care switch on: sent'); }
+// Hatchlings: unsexed or under 6 months feed at least weekly; the first feed is due a week after hatching.
+{ const L = await import('../supabase/functions/daily-digest/shared/logic.ts'); const t = '2026-12-27', sc = { species: 'Carpet', female_every: 14, male_every: 21 };
+  const H = (x) => ({ id: 'h', name: 'H', species: 'Carpet', status: 'Active', sex: 'Unknown', ...x });
+  ok(L.interval(H({}), sc, t) === 7 && L.interval(H({ sex: 'Male', dob: '2026-10-01' }), sc, t) === 7, 'unsexed or young: every 7 days at most');
+  ok(L.interval(H({ sex: 'Female', dob: '2025-01-01' }), sc, t) === 14 && L.interval(H({ feed_every: 10 }), sc, t) === 10, 'adults and own interval unchanged');
+  ok(L.interval(H({}), { species: 'Carpet', female_every: 5 }, t) === 5, 'a shorter routine stays');
+  ok(L.nextFeed(H({ dob: '2026-12-24' }), sc, t) === '2026-12-31' && L.nextFeed(H({ dob: '2026-12-10' }), sc, t) === '2026-12-17' && L.nextFeed(H({ dob: '2025-01-01', sex: 'Female' }), sc, t) === t,
+    'first feed a week after hatching; older never-fed animals due today');
+  ok(dueToFeed([H({ dob: '2026-12-24' })], [sc], t).length === 0 && dueToFeed([H({ dob: '2026-12-24', last_feed: '2026-12-20' })], [sc], t).length === 1, 'new hatchling not due on hatch day'); }
 process.exit(fails ? 1 : 0);
