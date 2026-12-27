@@ -19,7 +19,7 @@ export function EventEditor({ ev, onClose }: { ev: Ev | null; onClose: () => voi
     update('events', ev.id, patch); onClose();
   };
   const del = () => confirm('Delete entry?', `${fmt(ev.on_date)} · ${eventLabel(ev)}`, 'Delete', () => { remove('events', ev.id); onClose(); });
-  const title = ev.kind === 'feed' ? 'Feed' : ev.kind === 'weight' ? 'Weight' : ev.kind === 'in_shed' ? 'In shed' : 'Shed';
+  const title = ev.kind === 'feed' ? 'Feed' : ev.kind === 'weight' ? 'Weight' : ev.kind === 'in_shed' ? 'In shed' : ev.kind === 'clean' ? 'Clean' : 'Shed';
   const RESULTS: [boolean | null, string][] = [[true, 'Fed'], [false, 'Refused'], [null, 'Not offered']];
   return (<Modal visible animationType={Platform.OS === 'web' ? 'none' : 'slide'} onRequestClose={onClose}>
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>

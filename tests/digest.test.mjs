@@ -48,4 +48,6 @@ const hp = [{ female_id: 'H2', male_id: 'H3', intro: '2026-11-10', removed: null
 ok(dueToFeed(hb, [], today, hp).map(a => a.id).join() === 'H4,H5', 'in shed, and the paired female and male, are not due; removed male and a future In shed date are');
 ok(dueToFeed(hb, [], today).map(a => a.id).sort().join() === 'H2,H3,H4,H5', 'without pairings only the shed hold applies');
 ok(buildDigest(today, all, hb, [], hp)[0]?.body === '2 animals due to feed today: H4, H5', 'the notification leaves held animals out');
+{ const died = { id: 'd', name: 'D1', species: 'Carpet python', sex: 'Female', status: 'Died', last_feed: '2020-01-01' };
+  ok(dueToFeed([died, { ...died, id: 'e', status: 'Escaped' }], [], '2026-12-27').length === 0, 'died and escaped animals are never due'); }
 process.exit(fails ? 1 : 0);

@@ -7,7 +7,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SvgXml } from 'react-native-svg';
-import { fmt } from '../lib/logic';
+import { fmt, isOwned } from '../lib/logic';
 import { morphName } from '../lib/genetics';
 import { useGeneLib } from '../lib/useGenes';
 import { useCollection } from '../lib/derived';
@@ -39,7 +39,7 @@ export default function Labels() {
   const morphs = useMemo(() => { const by: Record<string, any[]> = {}; for (const g of animal_genes) (by[g.animal_id] ??= []).push(g);
     return Object.fromEntries(Object.entries(by).map(([k, v]) => [k, morphName(genes, v)])); }, [animal_genes, genes]);
   const L = layoutOf(layout); const sheet = L.cols * L.rows > 1;
-  const pool = animals.filter(a => sold || a.status !== 'Sold' || picked.has(a.id));
+  const pool = animals.filter(a => sold || isOwned(a) || picked.has(a.id));
   const species = [...new Set(pool.map(a => a.species))].sort();
   const shown = pool.filter(a => sp === ALL || a.species === sp);
   const chosen: LabelAnimal[] = animals.filter(a => picked.has(a.id)).map(a => ({ id: a.id, name: a.name, species: a.species, sex: a.sex, dob: a.dob, morph: morphs[a.id] || null }));

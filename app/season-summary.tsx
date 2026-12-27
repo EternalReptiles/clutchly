@@ -22,14 +22,14 @@ export default function SeasonSummary() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {stat(x.pairings, x.pairings === 1 ? 'pairing' : 'pairings')}{stat(x.clutches, x.clutches === 1 ? 'clutch or litter' : 'clutches or litters')}
         {stat(x.eggs, 'eggs or babies born')}{stat(x.fertile, 'fertile eggs')}{stat(x.babies, 'babies added')}
-        {stat(x.hatchRate == null ? '–' : `${x.hatchRate}%`, 'hatch rate')}{stat(x.sold, 'sold')}{stat(x.here, 'still here')}</View>
+        {stat(x.hatchRate == null ? '–' : `${x.hatchRate}%`, 'hatch rate')}{stat(x.sold, 'sold')}{x.lost > 0 && stat(x.lost, 'died or escaped')}{stat(x.here, 'still here')}</View>
       {x.hatchRate != null && <Text style={[s.mu, { marginTop: 6 }]}>Hatch rate: babies added out of fertile eggs, for clutches with both entered.</Text>}</Card>
     {!x.rows.length && <Text style={[s.mu, { marginTop: 12 }]}>No pairings this season.</Text>}
     {x.rows.map(p => <Card key={p.id} onPress={() => r.push(`/pairing/${p.id}`)}>
       <Text style={s.h}>{p.female} × {p.male}</Text>
       <Text style={{ color: C.ink }}>{p.laid ? `Laid or born ${fmt(p.laid)}` : 'Not laid yet'}{p.hatched ? ` · hatched ${fmt(p.hatched)}` : ''}</Text>
       <Text style={{ color: C.ink }}>{[p.eggs != null && `${p.eggs} eggs or babies`, p.fertile != null && `${p.fertile} fertile`, `${p.babies} added`].filter(Boolean).join(' · ')}</Text>
-      {p.babies > 0 && <Text style={s.mu}>{p.sold} sold · {p.here} still here</Text>}
+      {p.babies > 0 && <Text style={s.mu}>{p.sold} sold{p.lost ? ` · ${p.lost} died or escaped` : ''} · {p.here} still here</Text>}
     </Card>)}
     <View style={{ height: 60 }} /></ScrollView>);
 }

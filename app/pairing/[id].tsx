@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCollection } from '../../lib/derived';
 import { insert, remove, update } from '../../lib/store';
-import { Pairing, diffDays, fmt, incubationDay, nextStage, pairStatus, seasonFor, today } from '../../lib/logic';
+import { Pairing, diffDays, fmt, incubationDay, nextStage, pairStatus, seasonFor, today, isOwned } from '../../lib/logic';
 import { Repro, speciesInfo, words } from '../../lib/species';
 import { Btn, C, Chips, DateField, Input, Label, confirm, notify, s } from '../../lib/ui';
 import { HatchlingDialog } from '../../lib/HatchlingDialog';
@@ -34,7 +34,7 @@ export default function PairingScreen() {
   useEffect(() => { if (stored && !loaded) { setP(stored); setLoaded(true); } }, [stored, loaded]);
 
   // Sold animals are hidden from the pickers, except the ones already in this pairing.
-  const pick = (sex: string) => animals.filter(a => a.sex === sex && (a.status !== 'Sold' || a.id === p.female_id || a.id === p.male_id));
+  const pick = (sex: string) => animals.filter(a => a.sex === sex && (isOwned(a) || a.id === p.female_id || a.id === p.male_id));
   const nm = (i?: string) => animals.find(a => a.id === i)?.name || '';
   const morphs = useMorphs();
   const save = (patch: Partial<Pairing> = {}) => {

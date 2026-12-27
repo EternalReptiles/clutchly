@@ -5,12 +5,13 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { diffDays, feedHold, fmt, isPaused, nextFeed, seasonFor, today } from '../lib/logic';
+import { diffDays, feedHold, fmt, isPaused, nextFeed, seasonFor, today, isOwned } from '../lib/logic';
 import { useCollection } from '../lib/derived';
 import { useMorphs } from '../lib/useGenes';
 import { insertMany } from '../lib/store';
 import { Btn, C, Chips, DateField, Input, notify, s } from '../lib/ui';
 import { Loading } from '../lib/Brand';
+import { FoodChips } from '../lib/FoodChips';
 
 type Mark = 'fed' | 'refused' | 'skip';
 const OK: Record<Mark, boolean | null> = { fed: true, refused: false, skip: null };
@@ -23,7 +24,7 @@ export default function FeedSeveral() {
   const [day, setDay] = useState(today()); const [food, setFood] = useState(''); const [sp, setSp] = useState(ALL);
   const t = today(); const names = new Map(animals.map(a => [a.id, a.name]));
   // Every animal still in the collection, due ones first (most overdue first), then by name.
-  const rows = useMemo(() => animals.filter(a => a.status !== 'Sold').map(a => {
+  const rows = useMemo(() => animals.filter(isOwned).map(a => {
     const sc = seasonFor(seasons, a.species); const paused = isPaused(sc, t); const next = nextFeed(a, sc, t);
     const hold = feedHold(a, pairings, t, names);
     return { a, paused, next, hold, due: !paused && !hold && next <= t };
@@ -53,6 +54,7 @@ export default function FeedSeveral() {
     <ScrollView style={s.page} keyboardShouldPersistTaps="handled">
       <DateField label="Date" value={day} onChange={v => setDay(v || today())} />
       <Input label="Food (for everyone fed)" value={food} onChangeText={setFood} placeholder="e.g. medium rat" />
+      <FoodChips value={food} onChange={setFood} />
       {species.length > 1 && <Chips opts={[ALL, ...species]} v={sp} on={setSp} />}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {dueIds.length > 0 && <Btn t={`Mark due as fed (${dueIds.length})`} onPress={() => selectAll(dueIds)} />}

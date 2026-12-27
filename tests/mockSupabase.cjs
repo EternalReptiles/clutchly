@@ -28,7 +28,10 @@ async function mockSupabase(ctx, data, opts = {}) {
     if (t.startsWith('rpc/')) return J(null);
     // Incremental syncs ask for rows changed since the last one (synced_at=gt.<time>).
     const since = /^gt\.(.+)$/.exec(u.searchParams.get('synced_at') ?? '')?.[1];
-    return J((data[t] ?? []).filter(r => !since || String(r.synced_at ?? '') > since));
+    // Paging, as the real server does it (range() sends offset and limit).
+    const rows = (data[t] ?? []).filter(r => !since || String(r.synced_at ?? '') > since);
+    const off = +(u.searchParams.get('offset') ?? 0), lim = u.searchParams.get('limit');
+    return J(lim != null ? rows.slice(off, off + +lim) : rows.slice(off));
   });
   return { writes };
 }

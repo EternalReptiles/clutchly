@@ -8,6 +8,7 @@ import { MorphCalculator } from '../lib/MorphCalculator';
 import { useAnimalGenes, useGeneLib, useMorphs } from '../lib/useGenes';
 import { AnimalChooser } from '../lib/AnimalChooser';
 import { Btn, Card, Chips, Input, s } from '../lib/ui';
+import { isOwned } from '../lib/logic';
 
 const MINE = 'One of mine', MADE = 'Make one up';
 
@@ -26,7 +27,7 @@ export default function Calculator() {
 
 type Parent = ReturnType<typeof useParent>;
 function useParent(lib: Lib, animals: { id: string; name: string; species: string; sex?: string | null; status?: string | null; dob?: string | null }[], sex: 'Female' | 'Male') {
-  const choices = animals.filter(a => a.sex === sex && a.status !== 'Sold');
+  const choices = animals.filter(a => a.sex === sex && isOwned(a));
   const [mode, setMode] = useState<string | null>(null); const [id, setId] = useState<string | null>(null);
   const [made, setMade] = useState<Map<string, AnimalGene>>(new Map());
   const m = mode ?? (choices.length ? MINE : MADE);

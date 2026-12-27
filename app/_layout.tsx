@@ -92,6 +92,8 @@ export default function Root() {
         <Stack.Screen name="records" options={{ title: 'Sales and purchases' }} />
         <Stack.Screen name="waitlist" options={{ title: 'Waitlist' }} />
         <Stack.Screen name="expenses" options={{ title: 'Expenses' }} />
+        <Stack.Screen name="food" options={{ title: 'Food stock' }} />
+        <Stack.Screen name="cleaning" options={{ title: 'Cleaning' }} />
         <Stack.Screen name="record-report" options={{ title: 'Licence record report' }} />
         <Stack.Screen name="season-summary" options={{ title: 'Season summary' }} />
       </Stack.Protected>

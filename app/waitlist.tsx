@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { fmt } from '../lib/logic';
+import { fmt, isOwned } from '../lib/logic';
 import { useCollection } from '../lib/derived';
 import { useMorphs } from '../lib/useGenes';
 import { Btn, C, Card, Chips, Input, confirm, notify, s } from '../lib/ui';
@@ -20,7 +20,7 @@ export default function Waitlist() {
   const [sex, setSex] = useState<'Any' | 'Female' | 'Male'>('Any'); const [wants, setWants] = useState(''); const [notes, setNotes] = useState(''); const [busy, setBusy] = useState(false);
   const load = useCallback(() => listWaitlist().then(setList, () => setList('error')), []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
-  const mine = useMemo(() => [...new Set(animals.filter(a => a.status !== 'Sold').map(a => a.species))].sort(), [animals]);
+  const mine = useMemo(() => [...new Set(animals.filter(isOwned).map(a => a.species))].sort(), [animals]);
   const save = async () => {
     if (!name.trim()) return notify('Add their name');
     setBusy(true);

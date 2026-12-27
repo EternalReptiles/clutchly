@@ -1,10 +1,14 @@
 import { speciesInfo, type Range } from './species';
 export { SPECIES } from './species';
+// Sold, Died and Escaped animals are no longer owned: no feeds, no free-limit place, off the Animals list by default.
+export const LOST = ['Died', 'Escaped'];
+export const GONE = ['Sold', ...LOST];
+export const isOwned = (a: { status?: string | null }) => !GONE.includes(a.status ?? '');
 export const SEXES = ['Female', 'Male', 'Unknown']; // Unknown: unsexed (e.g. hatchlings); fed on the female interval
 export type Animal = { id: string; name: string; species: string; sex: string; status: string; dob?: string | null;
   mother_id?: string | null; father_id?: string | null; pairing_id?: string | null; created_at?: string;
   feed_every?: number | null; notes?: string | null; last_feed?: string | null; last_shed?: string | null; last_weight?: number | null;
-  in_shed?: string | null };   // the day it was marked In shed, while no shed has been logged since
+  in_shed?: string | null; lost_on?: string | null; lost_cause?: string | null; clean_every?: number | null };   // the day it was marked In shed, while no shed has been logged since
 
 // Per-species, per-user settings (the user's routine). New accounts start with none: no feeding pause, no pairing dates.
 export type Season = {
@@ -13,8 +17,9 @@ export type Season = {
   female_every?: number | null; male_every?: number | null; // default feed interval in days
   prelay_to_lay?: number | null; ovul_to_lay?: number | null; // days, for the estimated lay (or birth) date
   lay_to_hatch?: number | null; // days, for the estimated hatch date
+  clean_every?: number | null; // days between full enclosure cleans
 };
-export const SEASON_KEYS = ['pause_from', 'pause_to', 'pair_start', 'female_every', 'male_every', 'prelay_to_lay', 'ovul_to_lay', 'lay_to_hatch'] as const;
+export const SEASON_KEYS = ['pause_from', 'pause_to', 'pair_start', 'female_every', 'male_every', 'prelay_to_lay', 'ovul_to_lay', 'lay_to_hatch', 'clean_every'] as const;
 
 // Suggested values, used only while a field is blank. Shown as placeholders on the Season tab.
 export const FALLBACK = { female_every: 7, male_every: 21 };
