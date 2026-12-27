@@ -14,7 +14,7 @@ const pairings = Array.from({ length: 80 }, (_, i) => ({ id: `p${i}`, user_id: U
   hatched: i % 4 === 1 ? day(5 + i) : null, clutch: i % 2 ? 8 : null, fertile: i % 2 ? 6 : null, locks: [], updated_at: now, synced_at: now, created_at: now }));
 const data = { animals, events, pairings, season_settings: SPECIES.map(sp => ({ user_id: UID, species: sp, female_every: 14, male_every: 10, clean_every: 30, updated_at: now, synced_at: now })) };
 const ROUTES = ['/', '/animals', '/pairings', '/settings', '/animal/a7', '/animal/new', '/history/a7', '/pairing/p3', '/calculator', '/feed', '/labels', '/handover',
-  '/records', '/expenses', '/record-report', '/waitlist', '/food', '/cleaning', '/calendar', '/clutch/p3', '/season-summary', '/account', '/licence', '/import', '/paywall', '/support', '/support/contact', '/scan', '/claim'];
+  '/records', '/expenses', '/record-report', '/waitlist', '/food', '/cleaning', '/calendar', '/clutch/p3', '/parents', '/season-summary', '/account', '/licence', '/import', '/paywall', '/support', '/support/contact', '/scan', '/claim'];
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-AU' });
   const pg = await ctx.newPage(); const errs = []; let where = 'start';

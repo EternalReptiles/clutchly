@@ -5,7 +5,7 @@ import { GeneEditor } from '../../lib/GeneEditor';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { insert, insertMany, remove, update, useStore } from '../../lib/store';
-import { LOST, SEXES, addDays, diffDays, feedHold, fmt, interval, isOwned, isPaused, seasonFor, today } from '../../lib/logic';
+import { LOST, SEXES, YOUNG_EVERY, addDays, diffDays, feedHold, fmt, interval, isOwned, isPaused, isYoung, nextFeed, seasonFor, today } from '../../lib/logic';
 import { withStatus } from '../../lib/derived';
 import { SpeciesPicker } from '../../lib/SpeciesPicker';
 import { PhotoGallery } from '../../lib/PhotoGallery';
@@ -23,11 +23,14 @@ import { WaitlistMatches } from '../../lib/WaitlistMatches';
 import { HealthCard } from '../../lib/HealthCard';
 import { FamilyTree } from '../../lib/FamilyTree';
 import { PreyGuide } from '../../lib/PreyGuide';
+import { ParentPicker } from '../../lib/ParentPicker';
+import { BreedingRecord } from '../../lib/BreedingRecord';
+import { ProvenHets } from '../../lib/ProvenHets';
 import { useMorphs } from '../../lib/useGenes';
 import { FoodChips } from '../../lib/FoodChips';
 
-type Form = { name: string; species: string; sex: string; status: string; dob: string | null; feed_every: string; notes: string; lost_on: string | null; lost_cause: string; clean_every: string };
-const blank: Form = { name: '', species: '', sex: 'Female', status: 'Active', dob: null, feed_every: '', notes: '', lost_on: null, lost_cause: '', clean_every: '' };
+type Form = { name: string; species: string; sex: string; status: string; dob: string | null; feed_every: string; notes: string; lost_on: string | null; lost_cause: string; clean_every: string; mother_id: string | null; father_id: string | null };
+const blank: Form = { name: '', species: '', sex: 'Female', status: 'Active', dob: null, feed_every: '', notes: '', lost_on: null, lost_cause: '', clean_every: '', mother_id: null, father_id: null };
 
 export default function AnimalScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(); const isNew = id === 'new'; const r = useRouter();
@@ -45,7 +48,8 @@ export default function AnimalScreen() {
     }
     if (animal && !loaded) {
       setA({ name: animal.name, species: animal.species, sex: animal.sex, status: animal.status, dob: animal.dob ?? null,
-        feed_every: animal.feed_every ? String(animal.feed_every) : '', notes: animal.notes ?? '', lost_on: animal.lost_on ?? null, lost_cause: animal.lost_cause ?? '', clean_every: animal.clean_every ? String(animal.clean_every) : '' });
+        feed_every: animal.feed_every ? String(animal.feed_every) : '', notes: animal.notes ?? '', lost_on: animal.lost_on ?? null, lost_cause: animal.lost_cause ?? '', clean_every: animal.clean_every ? String(animal.clean_every) : '',
+        mother_id: animal.mother_id ?? null, father_id: animal.father_id ?? null });
       setLoaded(true);
     }
   }, [animal, isNew, loaded, st.animals]);
@@ -56,9 +60,11 @@ export default function AnimalScreen() {
     if (isNew || !animal) return null;
     const sc = seasonFor(st.season_settings as any, animal.species);
     const every = interval(animal as any, sc);
-    const from = animal.feed_every ? 'this animal\'s own interval' : (animal.sex === 'Male' ? sc.male_every : sc.female_every) ? `your ${animal.species} routine` : 'the default';
+    const young = !animal.feed_every && isYoung(animal as any) && every === YOUNG_EVERY;
+    const from = animal.feed_every ? 'this animal\'s own interval' : young ? 'the hatchling rule: at least once a week while unsexed or under 6 months old'
+      : (animal.sex === 'Male' ? sc.male_every : sc.female_every) ? `your ${animal.species} routine` : 'the default';
     const last = allEv.find(e => e.kind === 'feed')?.on_date;
-    const next = last ? addDays(last, every) : today();
+    const next = nextFeed({ ...(animal as any), last_feed: last ?? null }, sc);
     // In shed, or the male still in with the female: no feeds due until that ends.
     const names = new Map(st.animals.map(x => [x.id as string, x.name as string]));
     const hold = feedHold(withStatus([animal], allEv)[0], st.pairings as any, today(), names);
@@ -97,7 +103,10 @@ export default function AnimalScreen() {
     if (cleanEvery !== null && (isNaN(cleanEvery) || cleanEvery < 1 || cleanEvery > 365)) return notify('Clean every 1 to 365 days, or blank');
     const lost = LOST.includes(a.status);
     const body = { name, species: a.species, sex: a.sex, status: a.status, dob: a.dob, feed_every: every, notes: a.notes.trim() || null,
-      lost_on: lost ? a.lost_on ?? today() : null, lost_cause: lost ? a.lost_cause.trim() || null : null, clean_every: cleanEvery };
+      lost_on: lost ? a.lost_on ?? today() : null, lost_cause: lost ? a.lost_cause.trim() || null : null, clean_every: cleanEvery,
+      mother_id: a.mother_id, father_id: a.father_id,
+      // Still from its pairing only while the parents match that pairing's female and male.
+      pairing_id: animal?.pairing_id && (st.pairings as any[]).some(p => p.id === animal.pairing_id && p.female_id === a.mother_id && p.male_id === a.father_id) ? animal.pairing_id : null };
     if (isNew) { const row = insert('animals', body);
       insertMany('animal_genes', [...draftGenes.values()].map(x => ({ animal_id: row.id, gene_key: x.gene_key, state: x.state, het_pct: x.het_pct ?? null }))); }
     else update('animals', id, body);
@@ -138,6 +147,8 @@ export default function AnimalScreen() {
       <Input label={a.status === 'Died' ? 'Cause (optional)' : 'What happened (optional)'} value={a.lost_cause} onChangeText={v => setA({ ...a, lost_cause: v })} placeholder={a.status === 'Died' ? 'e.g. respiratory infection' : 'e.g. lid left open'} />
       <Text style={s.mu}>It comes off your animals list and feeds, and shows in the licence record report. Find it again under Died or escaped on the Animals tab.</Text></>}
     <DateField optional label="Hatch date" value={a.dob} onChange={v => setA({ ...a, dob: v })} />
+    <ParentPicker label="Mother" sex="Female" animals={st.animals as any} value={a.mother_id} onChange={v => setA(f => ({ ...f, mother_id: v }))} morphs={morphs} exclude={isNew ? [] : [id]} />
+    <ParentPicker label="Father" sex="Male" animals={st.animals as any} value={a.father_id} onChange={v => setA(f => ({ ...f, father_id: v }))} morphs={morphs} exclude={isNew ? [] : [id]} />
     <Input label="Feed every N days (blank = species default from the Season tab)" keyboardType="number-pad" value={a.feed_every} onChangeText={v => setA({ ...a, feed_every: v })} />
     <Input label="Full clean every N days (blank = species routine from the Season tab)" keyboardType="number-pad" value={a.clean_every} onChangeText={v => setA({ ...a, clean_every: v })} />
     <Input label="Notes" multiline value={a.notes} onChangeText={v => setA({ ...a, notes: v })} />
@@ -145,6 +156,8 @@ export default function AnimalScreen() {
     <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}><Btn solid t="Save" onPress={save} />{!isNew && <Btn t="Print label" onPress={() => r.push(`/labels?ids=${id}`)} />}{!isNew && <Btn danger t="Delete" onPress={del} />}</View>
     {isNew && <Text style={[s.mu, { marginTop: 14 }]}>Bought it from a breeder who uses Clutchly? <Text style={{ textDecorationLine: 'underline', color: C.ink }} accessibilityRole="link" onPress={() => r.push('/claim')}>Enter their handover code</Text> to get its records.</Text>}
     {!isNew && animal && <FamilyTree animal={animal as any} animals={st.animals as any} morphs={morphs} />}
+      {!isNew && animal && <ProvenHets animal={animal as any} />}
+      {!isNew && animal && <BreedingRecord animalId={id} pairings={st.pairings as any} animals={st.animals as any} />}
     {!isNew && genesSection}
     {!isNew && <PhotoGallery animalId={id} dob={animal?.dob} weights={weights} />}
     {!isNew && animal && <HealthCard animalId={id} />}

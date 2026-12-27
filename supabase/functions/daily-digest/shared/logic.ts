@@ -5,7 +5,7 @@ export { SPECIES } from './species.ts';
 export const LOST = ['Died', 'Escaped'];
 export const GONE = ['Sold', ...LOST];
 export const isOwned = (a: { status?: string | null }) => !GONE.includes(a.status ?? '');
-export const SEXES = ['Female', 'Male', 'Unknown']; // Unknown: unsexed (e.g. hatchlings); fed on the female interval
+export const SEXES = ['Female', 'Male', 'Unknown']; // Unknown: unsexed (e.g. hatchlings); fed on the female interval, at most weekly
 export type Animal = { id: string; name: string; species: string; sex: string; status: string; dob?: string | null;
   mother_id?: string | null; father_id?: string | null; pairing_id?: string | null; created_at?: string;
   feed_every?: number | null; notes?: string | null; last_feed?: string | null; last_shed?: string | null; last_weight?: number | null;
@@ -59,10 +59,19 @@ export const fmtLong = (d: string) => noon(d).toLocaleDateString(locale, { weekd
 export const fmtDay = (d: string) => noon(d).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
 export const fmtMD = (md?: string | null) => md ? new Date(`2000-${md}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) : '–';
 
-export const interval = (a: Animal, s: Season) =>
-  a.feed_every || (a.sex === 'Male' ? s.male_every || suggested(a.species).male_every : s.female_every || suggested(a.species).female_every);
-// Never fed: due on `t` (today by default; pass the user's own date when working it out elsewhere, e.g. the server).
-export const nextFeed = (a: Animal, s: Season, t = today()) => (a.last_feed ? addDays(a.last_feed, interval(a, s)) : t);
+// Hatchlings feed at least once a week: unsexed animals, and any under 6 months old, go no longer than 7 days
+// between feeds unless the animal has its own interval.
+export const YOUNG_DAYS = 183, YOUNG_EVERY = 7;
+export const isYoung = (a: Pick<Animal, 'sex' | 'dob'>, t = today()) => a.sex === 'Unknown' || (!!a.dob && a.dob <= t && diffDays(t, a.dob) < YOUNG_DAYS);
+export const interval = (a: Animal, s: Season, t = today()) => {
+  if (a.feed_every) return a.feed_every;
+  const base = a.sex === 'Male' ? s.male_every || suggested(a.species).male_every : s.female_every || suggested(a.species).female_every;
+  return isYoung(a, t) ? Math.min(base, YOUNG_EVERY) : base;
+};
+// Never fed: due on `t` (today by default; pass the user's own date when working it out elsewhere, e.g. the server),
+// or, for a hatchling under 30 days old, one interval after it hatched (its first feed about a week after hatching).
+export const nextFeed = (a: Animal, s: Season, t = today()) => a.last_feed ? addDays(a.last_feed, interval(a, s, t))
+  : a.dob && a.dob <= t && diffDays(t, a.dob) <= 30 ? addDays(a.dob, interval(a, s, t)) : t;
 export function isPaused(s: Season | undefined, d: string) {
   if (!s?.pause_from || !s?.pause_to) return false;
   const m = d.slice(5);

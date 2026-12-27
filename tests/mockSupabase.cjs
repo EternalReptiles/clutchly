@@ -20,7 +20,7 @@ async function mockSupabase(ctx, data, opts = {}) {
     if (u.pathname.startsWith('/auth/v1/')) return J({});
     if (opts.handle) { const x = await opts.handle(u.pathname, m, u, route.request().postData()); if (x !== undefined) return J(x); }
     const t = u.pathname.replace('/rest/v1/', '');
-    if (m !== 'GET') { writes.push({ table: t, method: m, body: route.request().postData() }); return J(m === 'POST' ? [] : null, m === 'POST' ? 201 : 204); }
+    if (m !== 'GET') { writes.push({ table: t, method: m, search: decodeURIComponent(u.search), body: route.request().postData() }); return J(m === 'POST' ? [] : null, m === 'POST' ? 201 : 204); }
     const single = (route.request().headers()['accept'] || '').includes('vnd.pgrst.object');
     const lic = opts.licence ?? { full_name: 'Sam Seller', licence_no: 'WL123', address: '1 Example St' };
     if (t === 'licences') return J(single ? lic : [lic]);

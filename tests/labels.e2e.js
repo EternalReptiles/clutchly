@@ -98,9 +98,9 @@ const SP = process.argv[2];
     await pg.getByLabel('Camera').first().screenshot({ path: `${SP}/lb-b-scan.png` }).catch(() => {});
     await toAnimals();
   });
-  await step('web Scan: reading a label opens the animal', async () => {
+  await step('web Scan: reading a label shows quick logging, then Open page opens the animal', async () => {
     await fakeCamera(qrDataUrl(`https://clutchly.com.au/app/animal/${lb1}`));
-    await B('Scan').click(); await B('Print label').waitFor({ timeout: 15000 });
+    await B('Scan').click(); await B('Scan next label').waitFor({ timeout: 15000 }); await B('Open page').click(); await B('Print label').waitFor({ timeout: 15000 });
     if (!pg.url().includes(`/animal/${lb1}`)) throw new Error('opened ' + pg.url());
     if (await L('Name / ID').inputValue() !== 'LB1') throw new Error('wrong animal');
   });

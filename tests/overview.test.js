@@ -54,4 +54,12 @@ const nf = [{ animal_id: 'N1', kind: 'feed', on_date: d(-3), ok: false }, { anim
 const no = O.overview([A('N1', 'Female', d(-1))], nf, [], [], t);
 ok(no.attention.some(x => x.text === 'N1 has refused 3 feeds in a row'), 'Not offered does not break a refusal streak', no.attention);
 ok(no.last7.fed === 0 && no.last7.refused === 3, 'Not offered is neither fed nor refused', no.last7);
+// Weight loss
+{ const W = (id, d0, g, x = {}) => ({ animal_id: id, kind: 'weight', on_date: d0, ok: null, grams: g, ...x });
+  const as = [A('W1', 'Female', d(-3)), A('W2', 'Female', d(-3)), A('W3', 'Female', d(-3)), A('W4', 'Female', d(-3))];
+  const ev = [W('W1', d(-40), 1000), W('W1', d(-5), 880), W('W2', d(-40), 1000), W('W2', d(-5), 950), W('W3', d(-40), 1000), W('W3', d(-5), 700), W('W4', d(-200), 1000), W('W4', d(-90), 800)];
+  const o = O.overview(as, ev, [{ id: 'p', female_id: 'W3', male_id: 'x', laid: d(-20) }], [], t);
+  const txt = o.attention.map(x => x.text);
+  ok(txt.some(x => x.startsWith('W1 has lost 12%')), 'weight down 12% flagged', txt);
+  ok(!txt.some(x => /^W2|^W3|^W4/.test(x)), 'small drop, laid between, or old weights not flagged', txt); }
 process.exit(fails ? 1 : 0);
