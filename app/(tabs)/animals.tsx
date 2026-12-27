@@ -63,7 +63,8 @@ export default function Animals() {
           {!plan.isPro ? ` · ${plan.count} of ${plan.freeAnimals} on the free plan` : ''}</Text>
         {f.status === 'Sold' ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
             <Text style={{ color: C.ink, fontWeight: '700' }}>Showing sold animals</Text><Btn t="Back to my animals" onPress={() => setFilter({ status: OWNED })} /></View>
-          : q.trim() || nActive ? <Text style={s.mu}>Showing {l.length} of {rows.length}</Text> : null}</View> : undefined}
+          : q.trim() || nActive ? <Text style={s.mu}>Showing {l.length} of {rows.length}</Text> : null}
+        {soldHidden > 0 && <View style={{ marginTop: 6, alignSelf: 'flex-start' }}><Btn t={`Sold animals (${soldHidden})`} onPress={() => setFilter({ status: 'Sold' })} /></View>}</View> : undefined}
       ListFooterComponent={soldHidden > 0 ? <View style={{ marginTop: 10, marginBottom: 24 }}>
         <Btn t={`Sold animals (${soldHidden})`} onPress={() => setFilter({ status: 'Sold' })} /></View> : undefined}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.ink} />}
