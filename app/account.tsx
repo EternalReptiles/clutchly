@@ -11,6 +11,10 @@ import { usePlan } from '../lib/plan';
 import { goPro } from '../lib/goPro';
 import { APP_NAME } from '../lib/brand';
 import { downloadMyData } from '../lib/exportData';
+import { useCollection } from '../lib/derived';
+import { useMorphs } from '../lib/useGenes';
+import { collectionCsv } from '../lib/collectionCsv';
+import { saveTextFile } from '../lib/saveFile';
 import Constants from 'expo-constants';
 const appVersion = Constants.expoConfig?.version ?? '';
 import { disablePushHere, signOutAndForgetDevice } from '../lib/notifications';
@@ -19,6 +23,9 @@ import { applyDateFormat, clearCache, getState, start, stop } from '../lib/store
 export default function Account() {
   const [email, setEmail] = useState(''); const [df, setDf] = useState<DateFormat>('auto');
   const [exporting, setExporting] = useState(false); const plan = usePlan();
+  const { animals } = useCollection(); const morphs = useMorphs();
+  const exportCsv = () => saveTextFile(`${APP_NAME} animals ${today()}.csv`, collectionCsv(animals, morphs), 'text/csv', 'public.comma-separated-values-text')
+    .catch(e => notify('Could not export', String(e?.message ?? e)));
   const exportData = async () => { setExporting(true); const err = await downloadMyData(); setExporting(false); if (err) notify('Could not export', err); };
   const [pw, setPw] = useState(''); const [pw2, setPw2] = useState(''); const [busy, setBusy] = useState(false);
   useFocusEffect(useCallback(() => {
@@ -76,7 +83,9 @@ export default function Account() {
       <View style={{ marginTop: 10 }}><Btn disabled={busy} t={busy ? 'Saving…' : 'Change password'} onPress={changePassword} /></View></Card>
     <Card><Text style={s.h}>Your data</Text>
       <Text style={[s.mu, { marginTop: 4 }]}>Download everything you've entered (animals, history, pairings, routine, settings and photo links) as one file.</Text>
-      <View style={{ marginTop: 8 }}><Btn disabled={exporting} t={exporting ? 'Preparing…' : 'Download my data'} onPress={exportData} /></View></Card>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}><Btn disabled={exporting} t={exporting ? 'Preparing…' : 'Download my data'} onPress={exportData} />
+        <Btn t="Download animals (CSV)" onPress={exportCsv} /></View>
+      <Text style={[s.mu, { marginTop: 6 }]}>The CSV opens in Excel or Numbers: one row per animal with its genes, last feed, shed and weight. Sales and purchases has its own CSV.</Text></Card>
     <Card><Text style={s.h}>Help and support</Text>
       <Text style={[s.mu, { marginTop: 4 }]}>Answers to common questions, or send us a message.</Text>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}><Btn t="Help" onPress={() => router.push('/support')} /><Btn t="Contact support" onPress={() => router.push('/support/contact')} /></View>

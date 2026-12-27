@@ -12,6 +12,7 @@ import { syncFresh, update } from '../lib/store';
 import { Btn, C, Check, Chips, DateField, Input, confirm, notify, s } from '../lib/ui';
 import { NO_LICENCE_TEXT, makeBuyerPdf } from '../lib/buyerPdf';
 import { BuyerFormsCard } from '../lib/BuyerFormsCard';
+import { recordPdfSale } from '../lib/sales';
 import { Loading } from '../lib/Brand';
 import { FROM_KEY, SWAP_TEXT, approveBatch, batchTransfers, cancelBatch, claimLink, createBatch, declineBatch, getLicence, licenceComplete,
   licenceLines, openBatches, shareBatchLink, showCode, type Licence, type Transfer } from '../lib/transfers';
@@ -58,8 +59,15 @@ function NewBatch() {
       // In the order shown on screen.
       const ids = rows.filter(a => picked.has(a.id)).map(a => a.id);
       const x = await makeBuyerPdf(ids, morphs, { name: buyer, licence: licNo, expires: licExp, address: addr, day, price, includeNotes: notes });
-      if (markSold) { for (const id of ids) update('animals', id, { status: 'Sold' }); setPicked(new Set()); }
-      notify('PDF made', `${ids.length === 1 ? 'The record' : `Records for ${ids.length} animals`}${markSold ? `, and ${ids.length === 1 ? 'it\'s' : 'they\'re'} marked Sold` : ''}.${x.licence ? '' : ` ${NO_LICENCE_TEXT}`}`);
+      let saved = true;
+      if (markSold) {
+        for (const id of ids) update('animals', id, { status: 'Sold' }); setPicked(new Set());
+        // Also kept in Sales and purchases, with the price.
+        const sold = ids.map(id => animals.find(a => a.id === id)!).filter(Boolean).map(a => ({ id: a.id, name: a.name, species: a.species }));
+        await recordPdfSale(sold, day, { name: buyer.trim(), licence: licNo.trim(), expires: licExp, address: addr.trim() }, price).catch(() => { saved = false; });
+      }
+      notify('PDF made', `${ids.length === 1 ? 'The record' : `Records for ${ids.length} animals`}${markSold ? `, and ${ids.length === 1 ? 'it\'s' : 'they\'re'} marked Sold` : ''}.${x.licence ? '' : ` ${NO_LICENCE_TEXT}`}`
+        + (saved ? '' : ' The sale couldn\'t be added to Sales and purchases (no connection).'));
     } catch (e: any) { notify('Couldn\'t make the PDF', String(e?.message ?? e)); }
     setBusy(false);
   };
@@ -114,7 +122,7 @@ function NewBatch() {
           <View style={{ flex: 1 }}><DateField label="Date of sale" value={day} onChange={v => setDay(v || today())} /></View>
           <View style={{ flex: 1 }}><Input label="Price (optional)" value={price} onChangeText={setPrice} placeholder={n > 1 ? `e.g. $900 for all ${n}` : 'e.g. $450'} /></View></View>
         <Check on={notes} set={setNotes} t="Include my notes" />
-        <Check on={markSold} set={setMarkSold} t="Mark them Sold" /></>}
+        <Check on={markSold} set={setMarkSold} t="Mark them Sold (and add the sale to Sales and purchases)" /></>}
     </>}
     <View style={{ height: 90 }} /></ScrollView>
     {(mode === PDF || linkReady) && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, paddingBottom: 24, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.bd }}>

@@ -10,12 +10,14 @@ import { useMorphs } from './useGenes';
 import { handoversOf } from './transfers';
 import { NO_LICENCE_TEXT, makeBuyerPdf } from './buyerPdf';
 import { BuyerFormsCard } from './BuyerFormsCard';
+import { recordPdfSale } from './sales';
+import { getState, update } from './store';
 
 export function SaleRecordCard({ animalId }: { animalId: string }) {
   const morphs = useMorphs();
   const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false);
   const [buyer, setBuyer] = useState(''); const [licNo, setLicNo] = useState(''); const [licExp, setLicExp] = useState<string | null>(null); const [addr, setAddr] = useState('');
-  const [price, setPrice] = useState(''); const [day, setDay] = useState(today()); const [notes, setNotes] = useState(false);
+  const [price, setPrice] = useState(''); const [day, setDay] = useState(today()); const [notes, setNotes] = useState(false); const [markSold, setMarkSold] = useState(false);
 
   // Opening the form fills in the buyer from an accepted handover, if there was one.
   const start = async () => {
@@ -27,6 +29,12 @@ export function SaleRecordCard({ animalId }: { animalId: string }) {
     setBusy(true);
     try {
       const x = await makeBuyerPdf([animalId], morphs, { name: buyer, licence: licNo, expires: licExp, address: addr, day, price, includeNotes: notes });
+      if (markSold) {
+        const a = getState().animals.find(v => v.id === animalId);
+        update('animals', animalId, { status: 'Sold' }); setMarkSold(false);
+        if (a) await recordPdfSale([{ id: a.id, name: a.name, species: a.species }], day, { name: buyer.trim(), licence: licNo.trim(), expires: licExp, address: addr.trim() }, price)
+          .catch(() => notify('Marked Sold', 'The sale couldn\'t be added to Sales and purchases (no connection).'));
+      }
       if (!x.licence) notify('No licence details', NO_LICENCE_TEXT);
     } catch (e: any) { notify('Couldn\'t make the PDF', String(e?.message ?? e)); }
     setBusy(false);
@@ -48,9 +56,10 @@ export function SaleRecordCard({ animalId }: { animalId: string }) {
         <View style={{ flex: 1 }}><DateField label="Date of sale" value={day} onChange={v => setDay(v || today())} /></View>
         <View style={{ flex: 1 }}><Input label="Price (optional)" value={price} onChangeText={setPrice} placeholder="e.g. $450" /></View></View>
       <Check on={notes} set={setNotes} t="Include my notes" />
+      <Check on={markSold} set={setMarkSold} t="Mark it Sold (and add the sale to Sales and purchases)" />
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
         <Btn solid disabled={busy} t={busy ? 'Making PDF…' : Platform.OS === 'web' ? 'Make PDF' : 'Make and share PDF'} onPress={make} />
         <Btn t="Close" onPress={() => setOpen(false)} /></View>
-      <Text style={[s.mu, { marginTop: 6, color: C.mu }]}>It doesn't mark the animal Sold. Change its status yourself, or use a handover link if they have {APP_NAME}.</Text></>}
+      <Text style={[s.mu, { marginTop: 6, color: C.mu }]}>Leave Mark it Sold unticked to make the PDF before the sale. If they have {APP_NAME}, a handover link gives them their own copy.</Text></>}
   </View>);
 }

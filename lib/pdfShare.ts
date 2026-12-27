@@ -4,7 +4,7 @@
 export const inHomeScreenApp = () => typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true);
 /** The share sheet with the PDF; false if this browser can't share files. */
 export async function sharePdf(blob: Blob, name: string) {
-  const file = new File([blob], name, { type: 'application/pdf' }); const nav = navigator as any;
+  const file = new File([blob], name, { type: blob.type || 'application/pdf' }); const nav = navigator as any;
   if (!nav.canShare?.({ files: [file] })) return false;
   try { await nav.share({ files: [file] }); } catch (e: any) { if (e?.name !== 'AbortError') throw e; }
   return true;
