@@ -21,6 +21,9 @@ import { Handover } from '../../lib/Handover';
 import { SaleRecordCard } from '../../lib/SaleRecordCard';
 import { WaitlistMatches } from '../../lib/WaitlistMatches';
 import { HealthCard } from '../../lib/HealthCard';
+import { FamilyTree } from '../../lib/FamilyTree';
+import { PreyGuide } from '../../lib/PreyGuide';
+import { useMorphs } from '../../lib/useGenes';
 import { FoodChips } from '../../lib/FoodChips';
 
 type Form = { name: string; species: string; sex: string; status: string; dob: string | null; feed_every: string; notes: string; lost_on: string | null; lost_cause: string; clean_every: string };
@@ -76,6 +79,7 @@ export default function AnimalScreen() {
   const coverUrl = useSignedUrls(cover ? [cover.path as string] : [])[cover?.path as string] ?? null;
   const mother = animal?.mother_id ? st.animals.find(x => x.id === animal.mother_id) : undefined;
   const father = animal?.father_id ? st.animals.find(x => x.id === animal.father_id) : undefined;
+  const morphs = useMorphs();
   const offspring = useMemo(() => st.animals.filter(x => x.mother_id === id || x.father_id === id)
     .sort((x, y) => String(x.name).localeCompare(String(y.name), undefined, { numeric: true })), [st.animals, id]);
 
@@ -140,17 +144,9 @@ export default function AnimalScreen() {
     {isNew && genesSection}
     <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}><Btn solid t="Save" onPress={save} />{!isNew && <Btn t="Print label" onPress={() => r.push(`/labels?ids=${id}`)} />}{!isNew && <Btn danger t="Delete" onPress={del} />}</View>
     {isNew && <Text style={[s.mu, { marginTop: 14 }]}>Bought it from a breeder who uses Clutchly? <Text style={{ textDecorationLine: 'underline', color: C.ink }} accessibilityRole="link" onPress={() => r.push('/claim')}>Enter their handover code</Text> to get its records.</Text>}
-    {!isNew && (mother || father || offspring.length > 0) && <View style={{ marginTop: 14 }}>
-      <Text style={s.h}>Family</Text>
-      {(mother || father) && <Text style={{ color: C.ink, marginTop: 4 }}>Parents: {mother ? <Text style={{ textDecorationLine: 'underline' }} onPress={() => r.push(`/animal/${mother.id}`)} accessibilityRole="link">{mother.name}</Text> : '?'}
-        {' × '}{father ? <Text style={{ textDecorationLine: 'underline' }} onPress={() => r.push(`/animal/${father.id}`)} accessibilityRole="link">{father.name}</Text> : '?'}</Text>}
-      {offspring.length > 0 && <><Text style={[s.mu, { marginTop: 6 }]}>Offspring ({offspring.length})</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-          {offspring.map(o => <Pressable key={o.id} onPress={() => r.push(`/animal/${o.id}`)} accessibilityRole="link" style={s.btn}>
-            <Text style={{ color: C.ink }}>{o.name}</Text></Pressable>)}</View></>}
-    </View>}
+    {!isNew && animal && <FamilyTree animal={animal as any} animals={st.animals as any} morphs={morphs} />}
     {!isNew && genesSection}
-    {!isNew && <PhotoGallery animalId={id} />}
+    {!isNew && <PhotoGallery animalId={id} dob={animal?.dob} weights={weights} />}
     {!isNew && animal && <HealthCard animalId={id} />}
     {!isNew && animal && <WaitlistMatches animal={animal as any} morph={morph} />}
     {!isNew && animal && <Handover animalId={id} name={animal.name} onAccepted={() => setA(f => ({ ...f, status: 'Sold' }))} />}
@@ -178,6 +174,7 @@ export default function AnimalScreen() {
         <Btn t="Shed" onPress={() => log('shed')} /><Btn t="Weight" onPress={logWeight} /><Btn t="Cleaned" onPress={() => log('clean')} /></View>
       <Text style={[s.h, { marginTop: 22 }]}>Growth</Text>
       <WeightChart points={weights} />
+      {animal && <PreyGuide species={animal.species} grams={weights.length ? weights[weights.length - 1].grams : null} lastFood={allEv.find(e => e.kind === 'feed' && e.ok && e.food)?.food} />}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
         <View style={[s.card, { flex: 1 }]}><Text style={s.mu}>Days between sheds</Text>
           <Text style={s.h}>{sheds.avgDays != null ? `${sheds.avgDays} avg` : '–'}</Text>

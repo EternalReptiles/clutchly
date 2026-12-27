@@ -52,6 +52,10 @@
         {
           "q": "How do I record a vet visit or a treatment?",
           "a": "On the animal's page, under **Health**, tap **Add health record**: the type, what it was, the date and notes. For a course (e.g. mite spray every 7 days), choose **Course**, how often and how many more doses. The next dose shows on the Overview when it's due; tap **Given** to record it."
+        },
+        {
+          "q": "What size food should my snake be on?",
+          "a": "Log a weight and the snake's page shows a **Food size guide** under Growth: about 10–15% of its body weight a meal, with the usual rodent size (e.g. weaner rat). If the food it last took looks smaller than that, it says it looks ready to size up. It's a guide only: adults often eat smaller meals or less often, so go by body condition."
         }
       ]
     },
@@ -77,6 +81,18 @@
         {
           "q": "How does the morph calculator work?",
           "a": "Record each animal's genes on its page (**Edit genes**). The calculator on every pairing (and **Pairings > Morph calculator**) shows the odds for each baby. It assumes genes are inherited independently; real clutches vary."
+        },
+        {
+          "q": "How do I set the sex and weight of a whole clutch?",
+          "a": "Open the pairing and tap **Set sexes and weights** under Hatchlings. Every hatchling from that clutch is on one screen: tap Female, Male or Unknown, type each first weight, then **Save all**."
+        },
+        {
+          "q": "Where can I see an animal's family tree?",
+          "a": "On its page, under **Family tree**: its parents, the grandparents on both sides, clutchmates and offspring. Tap any of them to open it. Parents must be in your collection (hatchlings you create from a pairing are linked automatically). Buyer PDFs and handovers include the parents and grandparents too."
+        },
+        {
+          "q": "Is there a calendar?",
+          "a": "Yes: **Open calendar** on the Overview, or **Animals > Calendar**. It shows the coming weeks day by day: each animal's next feed, expected pre-lay sheds, lays and hatches, treatment doses, cleans, and pairing season and feeding pause dates. Anything already overdue is listed under today."
         }
       ]
     },
@@ -160,6 +176,10 @@
         {
           "q": "How do morning notifications work?",
           "a": "With Pro, turn them on in **Account**: one notification at the hour you choose, with what's due to feed, a heads-up before lays and pairing season, and care: treatment doses due, enclosures due a clean, and food running low. Each can be switched off on its own. They come to phones with the app installed (not the web app)."
+        },
+        {
+          "q": "Can I see how an animal has changed over time?",
+          "a": "With two or more photos, tap **Photo history** on its page: every photo, oldest first, with the date it was added, the animal's age then, and the weight logged closest to it."
         }
       ]
     },

@@ -7,7 +7,7 @@ import { speciesInfo } from './species';
 
 export type RecordInput = {
   animal: { name: string; species: string; sex: string; dob?: string | null; notes?: string | null };
-  morph?: string; mother?: string; father?: string; bredBySeller?: boolean;
+  morph?: string; mother?: string; father?: string; bredBySeller?: boolean; grandparents?: string;
   events: Ev[]; seller: string[]; sellerName?: string; buyer: string[]; saleDate: string; price?: string;
   includeNotes: boolean; photo?: string | null;   // a JPEG data URL
 };
@@ -26,6 +26,7 @@ export function buildRecord(x: RecordInput, fmt: (d: string) => string, today: s
     ['ID', a.name], ['Species', latin && latin !== a.species ? `${a.species} (${latin})` : a.species], ['Sex', a.sex],
     ['Hatched / born', a.dob ? fmt(a.dob) : ''], ['Genes', x.morph || ''],
     ['Parents', x.mother || x.father ? `${x.mother || '?'} × ${x.father || '?'}${x.bredBySeller ? ' (bred by the seller)' : ''}` : ''],
+    ['Grandparents', x.grandparents || ''],
     ['Date of sale', fmt(x.saleDate)], ['Price', x.price?.trim() || ''],
   ] as [string, string][]).filter(([, v]) => v);
   const summary = [

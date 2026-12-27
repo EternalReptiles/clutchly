@@ -49,7 +49,7 @@ export default function Animals() {
     <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}><Btn t="Feed" onPress={() => r.push('/feed')} />
       {(Platform.OS !== 'web' || webCameraAvailable()) && <Btn t="Scan" onPress={() => r.push('/scan')} />}<Btn t="Labels" onPress={() => r.push('/labels')} />
       <Btn t="Bulk add" onPress={() => r.push('/import')} /><Btn t="Hand over" onPress={() => r.push('/handover')} /><Btn t="Waitlist" onPress={() => r.push('/waitlist')} />
-      <Btn t="Food stock" onPress={() => r.push('/food')} /><Btn t="Cleaning" onPress={() => r.push('/cleaning')} />
+      <Btn t="Food stock" onPress={() => r.push('/food')} /><Btn t="Cleaning" onPress={() => r.push('/cleaning')} /><Btn t="Calendar" onPress={() => r.push('/calendar')} />
       <Btn solid={nActive > 0} t={`Sort & filter${nActive ? ` (${nActive})` : ''}`} onPress={() => setShowF(v => !v)} /></View>
     {showF && <View style={[s.card, { marginTop: 8 }]} accessibilityLabel="Sort and filter">
       <Text style={s.mu}>Sort</Text><Chips opts={SORTS} v={f.sort} on={v => setFilter({ sort: v })} />

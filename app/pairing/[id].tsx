@@ -97,7 +97,8 @@ export default function PairingScreen() {
         <Text style={s.h}>{repro === 'live' ? 'Babies' : 'Hatchlings'} ({young.length})</Text>
         {young.map(a => <Pressable key={a.id} onPress={() => r.push(`/animal/${a.id}`)} accessibilityRole="link" style={{ paddingVertical: 4 }}>
           <Text style={{ color: C.ink, textDecorationLine: 'underline' }}>{a.name}</Text></Pressable>)}
-        <View style={{ marginTop: 8 }}><Btn solid t={repro === 'live' ? 'Add babies' : 'Create hatchlings'} onPress={() => { save(); setHatchOpen(true); }} /></View>
+        <View style={{ marginTop: 8, flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><Btn solid t={repro === 'live' ? 'Add babies' : 'Create hatchlings'} onPress={() => { save(); setHatchOpen(true); }} />
+          {young.length > 0 && <Btn t="Set sexes and weights" onPress={() => r.push(`/clutch/${id}`)} />}</View>
         <HatchlingDialog open={hatchOpen} onClose={() => setHatchOpen(false)} onCreated={c => setP(x => ({ ...x, ...c }))} pairing={{ ...p, id }}
           mother={female} father={animals.find(a => a.id === p.male_id)} hatchDate={hatchDate} existingCount={young.length} /></View>}
       <Input label="Notes" multiline value={p.notes || ''} onChangeText={v => setP({ ...p, notes: v })} /></>}
