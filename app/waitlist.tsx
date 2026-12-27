@@ -8,6 +8,7 @@ import { useCollection } from '../lib/derived';
 import { useMorphs } from '../lib/useGenes';
 import { Btn, C, Card, Chips, Input, confirm, notify, s } from '../lib/ui';
 import { SpeciesPicker } from '../lib/SpeciesPicker';
+import { WaitlistLinkCard } from '../lib/WaitlistLinkCard';
 import { addWait, deleteWait, listWaitlist, setWaitDone, wantMatches, wantText, type Wait } from '../lib/waitlist';
 
 const ANY = 'Any species';
@@ -36,7 +37,7 @@ export default function Waitlist() {
       {w.contact ? <Text selectable style={{ color: C.ink }}>{w.contact}</Text> : null}
       <Text style={{ color: C.ink, marginTop: 4 }}>Wants: {wantText(w)}</Text>
       {w.notes ? <Text style={s.mu}>{w.notes}</Text> : null}
-      <Text style={s.mu}>Added {fmt(w.created_at.slice(0, 10))}{w.done_at ? ` · done ${fmt(w.done_at.slice(0, 10))}` : ''}</Text>
+      <Text style={s.mu}>{w.from_link ? 'Joined with your link' : 'Added'} {fmt(w.created_at.slice(0, 10))}{w.done_at ? ` · done ${fmt(w.done_at.slice(0, 10))}` : ''}</Text>
       {!w.done_at && <Text style={{ color: m.length ? C.ink : C.mu, fontWeight: m.length ? '700' : '400', marginTop: 6 }}>
         {m.length ? `${m.length} of your animals match` : 'Nothing matching yet'}</Text>}
       {!w.done_at && m.slice(0, 10).map(a => <Text key={a.id} onPress={() => r.push(`/animal/${a.id}`)} accessibilityRole="link" style={{ color: C.ink, textDecorationLine: 'underline', marginTop: 2 }}>
@@ -47,6 +48,7 @@ export default function Waitlist() {
     </Card>; };
   return (<ScrollView style={s.page} keyboardShouldPersistTaps="handled">
     <Text style={s.mu}>People after an animal you might have later. Each shows the animals you own that match; matching animals show them too, on their page.</Text>
+    <WaitlistLinkCard />
     {!adding ? <View style={{ marginTop: 8 }}><Btn solid t="+ Add someone" onPress={() => setAdding(true)} /></View>
     : <Card><Text style={s.h}>Add someone</Text>
       <Input label="Name" value={name} onChangeText={setName} />

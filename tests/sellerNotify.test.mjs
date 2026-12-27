@@ -16,4 +16,6 @@ const many = M.requestEmail(rows, 'https://clutchly.com.au');
 ok(many.subject === 'Bo has asked for 8 animals', 'bulk subject', many.subject);
 ok(many.text.includes('ER0, ER1, ER2, ER3, ER4 and 3 more') && many.text.includes('/app/handover?batch=BATCH12345'), 'bulk list and link', many.text);
 ok(M.requestEmail(rows.slice(0, 3), 'x').text.includes('3 animals (ER0, ER1, ER2)'), 'short bulk list in full');
+const w = M.waitlistEmail({ name: 'Kim', contact: '@kim', species: 'Spotted python', sex: 'Male', wants: 'granite', notes: null }, 'https://clutchly.com.au/');
+ok(w.subject === 'Kim joined your waitlist' && w.text.includes('Wants: Male Spotted python, granite') && w.text.includes('Contact: @kim') && w.text.includes('https://clutchly.com.au/app/waitlist') && !w.text.includes('Notes'), 'waitlist email', w);
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

@@ -4,8 +4,16 @@ const SP = process.argv[2]; const { mockSupabase, A, UID, now } = require('./moc
 const data = { animals: [A('f', 'ER1'), A('m', 'ER2', { sex: 'Male' }), A('h1', 'ER50', { pairing_id: 'p1', status: 'Sold' }), A('h2', 'ER51', { pairing_id: 'p1' }),
     A('h3', 'ER52', { pairing_id: 'p1', sex: 'Male' }), A('s1', 'ER60', { species: 'Spotted python' })],
   pairings: [{ id: 'p1', user_id: UID, female_id: 'f', male_id: 'm', intro: '2026-07-01', laid: '2026-10-20', hatched: '2026-12-20', clutch: 6, fertile: 4, locks: [], updated_at: now, synced_at: now, created_at: now }] };
-const wl = []; let n = 0;
+const wl = []; let n = 0; let link = null;
+const clean = s => String(s ?? '').replace(/[^a-z0-9]/gi, '').toUpperCase();
 const handle = async (path, m, u, body) => {
+  const b = body ? JSON.parse(body) : {};
+  if (path.endsWith('/rpc/waitlist_link')) { if (!link || b.p_new) link = 'WAITL2345' + (++n); return link; }
+  if (path.endsWith('/waitlist_links') && m === 'GET') return link ? { code: link } : null;
+  if (path.endsWith('/waitlist_links') && m === 'DELETE') { link = null; return null; }
+  if (path.endsWith('/rpc/waitlist_link_info')) return clean(b.p_code) === link ? { from_name: 'Eternal Reptiles', mine: false, species: ['Carpet python', 'Spotted python'] } : null;
+  if (path.endsWith('/rpc/join_waitlist')) { if (clean(b.p_code) !== link) return undefined;
+    wl.push({ id: 'w' + (++n), created_at: new Date().toISOString(), done_at: null, from_link: true, name: b.p_name, contact: b.p_contact, species: b.p_species, sex: b.p_sex, wants: b.p_wants, notes: b.p_notes }); return true; }
   if (!path.endsWith('/waitlist')) return;
   const id = (u.searchParams.get('id') ?? '').replace('eq.', '');
   if (m === 'GET') return wl;
@@ -42,6 +50,33 @@ const handle = async (path, m, u, body) => {
   await step('Done moves them off the list', async () => {
     await pg.goto('http://localhost:8099/waitlist', { waitUntil: 'networkidle' }); await T('Jo Keen').waitFor({ timeout: 10000 }); await B('Done').click();
     await B('Done (1)').waitFor(); if (!wl[0].done_at) throw new Error('not saved');
+  });
+  await step('make and share a waitlist link', async () => {
+    await pg.goto('http://localhost:8099/waitlist', { waitUntil: 'networkidle' }); await B('Make my waitlist link').click();
+    await T(/\/app\/join\/WAITL-2345/).waitFor({ timeout: 10000 });
+    if (!logs.some(l => /DIALOG: (Link copied|Couldn't share the link)/.test(l))) throw new Error('no share/copy');
+    await pg.screenshot({ path: `${SP}/wl-3-link.png`, fullPage: true });
+  });
+  await step('someone signed out joins with the link', async () => {
+    const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-AU' }); await mockSupabase(ctx2, data, { handle });
+    const p2 = await ctx2.newPage(); const live2 = p2.locator(':not([inert] *)');
+    const T2 = t => p2.getByText(t).and(live2).filter({ visible: true }).first(), L2 = t => p2.getByLabel(t, { exact: true }).and(live2).filter({ visible: true }).first(),
+      B2 = t => p2.getByRole('button', { name: t, exact: true }).and(live2).filter({ visible: true }).first();
+    await p2.goto(`http://localhost:8099/join/${link.toLowerCase()}`, { waitUntil: 'networkidle' });
+    await T2("Join Eternal Reptiles' waitlist").waitFor({ timeout: 15000 });
+    await B2('Join the waitlist').click(); await T2('Add your name and a way to contact you.').waitFor();
+    await L2('Your name').fill('Kim Keen'); await L2('Phone, email or Instagram').fill('@kimkeen');
+    await B2('Spotted python').click(); await B2('Male').click(); await L2('Morph or genes (optional)').fill('granite');
+    await p2.screenshot({ path: `${SP}/wl-4-join.png`, fullPage: true });
+    await B2('Join the waitlist').click(); await T2("You're on the waitlist").waitFor({ timeout: 10000 });
+    const e = wl.find(x => x.name === 'Kim Keen'); if (!e || e.species !== 'Spotted python' || e.sex !== 'Male' || e.contact !== '@kimkeen') throw new Error(JSON.stringify(wl));
+    await ctx2.close();
+  });
+  await step('the seller sees them on the waitlist', async () => {
+    await pg.goto('http://localhost:8099/waitlist', { waitUntil: 'networkidle' }); await T('Kim Keen').waitFor({ timeout: 10000 }); await T(/Joined with your link/).waitFor();
+  });
+  await step('turn the link off', async () => {
+    await B('Turn off').click(); await B('Make my waitlist link').waitFor({ timeout: 10000 }); if (link) throw new Error('still on');
   });
   await step('Season summary', async () => {
     await pg.goto('http://localhost:8099/', { waitUntil: 'networkidle' }); await pg.getByRole('tab', { name: 'Pairings' }).click(); await B('Season summary').click();
