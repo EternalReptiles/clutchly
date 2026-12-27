@@ -9,6 +9,7 @@
 // ?user=<uuid> limits the run to one user; ?at=<ISO time> pretends it is that time (for testing).
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
 import { buildDigest, localNow, type Msg } from './digest.ts';
+import { addDays } from './shared/logic.ts';
 
 const EXPO_PUSH = 'https://exp.host/--/api/v2/push/send';
 
@@ -29,7 +30,7 @@ Deno.serve(async req => {
     }
   }
 
-  let sq = db.from('notification_settings').select('*').or('feed_due.eq.true,lay_soon.eq.true,pairing_soon.eq.true');
+  let sq = db.from('notification_settings').select('*').or('feed_due.eq.true,lay_soon.eq.true,pairing_soon.eq.true,care_due.eq.true');
   if (q.get('user')) sq = sq.eq('user_id', q.get('user')!);
   const { data: settings, error } = await sq;
   if (error) return Response.json({ error: error.message }, { status: 500 });
@@ -44,15 +45,18 @@ Deno.serve(async req => {
     const { data: pro } = await db.rpc('is_pro', { uid: st.user_id });
     if (!pro) { report.push({ user: st.user_id, local: local.date, skipped: 'not pro' }); continue; }
 
-    const [a, s, p, t] = await Promise.all([
+    const [a, s, p, t, h, f] = await Promise.all([
       db.from('animal_status').select('*').eq('user_id', st.user_id),
       db.from('season_settings').select('*').eq('user_id', st.user_id),
       db.from('pairings').select('*').eq('user_id', st.user_id).is('laid', null),
-      db.from('device_tokens').select('token').eq('user_id', st.user_id)]);
-    const err = a.error || s.error || p.error || t.error;
+      db.from('device_tokens').select('token').eq('user_id', st.user_id),
+      // Care (treatments, food): only records that could matter; the latest-of-course rule is applied in digest.ts.
+      db.from('health_records').select('animal_id,title,on_date,created_at,due_on').eq('user_id', st.user_id).gte('on_date', addDays(local.date, -366)),
+      db.from('food_stock').select('item,count,low_at').eq('user_id', st.user_id)]);
+    const err = a.error || s.error || p.error || t.error || h.error || f.error;
     if (err) { report.push({ user: st.user_id, local: local.date, skipped: 'load failed: ' + err.message }); continue; }
 
-    const messages = buildDigest(local.date, st, a.data ?? [], s.data ?? [], p.data ?? []);
+    const messages = buildDigest(local.date, st, a.data ?? [], s.data ?? [], p.data ?? [], { health: h.data ?? [], food: f.data ?? [] });
     const tokens = (t.data ?? []).map(x => x.token);
     let removedTokens = 0;
     if (!dry && messages.length && tokens.length) {

@@ -1,6 +1,6 @@
 // Unit tests for the notification rules (supabase/functions/daily-digest/digest.ts).
 // Run: node --experimental-strip-types tests/digest.test.mjs
-import { buildDigest, dueToFeed, localNow, nextYearly } from '../supabase/functions/daily-digest/digest.ts';
+import { buildDigest, careMessage, dueToFeed, localNow, nextYearly } from '../supabase/functions/daily-digest/digest.ts';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const all = { feed_due: true, lay_soon: true, pairing_soon: true };
 const A = (id, sex, species, last_feed, extra = {}) => ({ id, name: id, sex, species, status: 'Active', last_feed, ...extra });
@@ -50,4 +50,22 @@ ok(dueToFeed(hb, [], today).map(a => a.id).sort().join() === 'H2,H3,H4,H5', 'wit
 ok(buildDigest(today, all, hb, [], hp)[0]?.body === '2 animals due to feed today: H4, H5', 'the notification leaves held animals out');
 { const died = { id: 'd', name: 'D1', species: 'Carpet python', sex: 'Female', status: 'Died', last_feed: '2020-01-01' };
   ok(dueToFeed([died, { ...died, id: 'e', status: 'Escaped' }], [], '2026-12-27').length === 0, 'died and escaped animals are never due'); }
+// Care: treatment doses due (latest of each course), enclosures due a clean, food running low; owned animals only.
+{ const t = '2026-12-27', at = '2026-12-01T00:00:00Z';
+  const an = [A('C1', 'Female', 'Carpet', t, { clean_every: 7, last_clean: '2026-12-10' }), A('C2', 'Female', 'Carpet', t, { last_clean: '2026-12-25' }),
+    A('C3', 'Female', 'Carpet', t, { status: 'Died', clean_every: 7 }), A('C4', 'Male', 'Spotted python', t)];
+  const se = [{ species: 'Carpet', clean_every: 30 }];
+  const care = { health: [{ animal_id: 'C1', title: 'Wormer', on_date: '2026-12-13', created_at: at, due_on: '2026-12-20' },
+      { animal_id: 'C1', title: 'wormer ', on_date: '2026-12-20', created_at: at, due_on: '2026-12-27' },
+      { animal_id: 'C2', title: 'Mite spray', on_date: '2026-12-25', created_at: at, due_on: '2027-01-01' },
+      { animal_id: 'C3', title: 'X', on_date: '2026-12-01', created_at: at, due_on: '2026-12-02' }],
+    food: [{ item: 'Medium rat', count: 2, low_at: 3 }, { item: 'Mice', count: 10, low_at: 3 }, { item: 'Pinkies', count: 0, low_at: 0 }] };
+  const m = careMessage(t, an, se, care);
+  ok(m?.body === 'Treatment due: C1 wormer. 1 enclosure to clean: C1. Running low: Medium rat (2 left)', 'care message: latest dose, due clean, low food; died and no-warning food left out', m?.body);
+  ok(m?.title === 'Treatments and care today', 'care title');
+  ok(careMessage(t, an, se, { health: [], food: [] })?.title === 'Care today', 'no treatments: plain title');
+  ok(careMessage(t, [A('N', 'Female', 'Spotted python', t)], [], { health: [], food: [] }) === null, 'nothing due: no message');
+  ok(careMessage(t, [A('N', 'Female', 'Carpet', t)], se, { health: [], food: [] })?.body === '1 enclosure to clean: N', 'never cleaned: due');
+  ok(buildDigest(t, { ...all, feed_due: false, care_due: false }, an, se, [], care).length === 0, 'care switch off: nothing');
+  ok(buildDigest(t, { ...all, feed_due: false, care_due: true }, an, se, [], care).some(x => x.kind === 'care'), 'care switch on: sent'); }
 process.exit(fails ? 1 : 0);
