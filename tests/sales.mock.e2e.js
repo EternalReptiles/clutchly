@@ -3,12 +3,17 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const SP = process.argv[2]; const { mockSupabase, A, UID } = require('./mockSupabase.cjs');
 const data = { animals: [A('a1', 'ER101'), A('a2', 'ER102', { sex: 'Male' }), A('a3', 'ER103'), A('a4', 'ER104', { status: 'Sold' })], events: [] };
-const sales = []; let n = 0;
+const sales = [], expenses = []; let n = 0;
 const transfers = [{ code: 'HAND012345', animal_id: 'a9', new_animal_id: null, seller_id: UID, accepted_by: 'u2', requested_by: 'u2', animal_name: 'ER099', species: 'Carpet python',
   created_at: '2026-12-01T00:00:00Z', expires_at: '2027-01-01T00:00:00Z', accepted_at: '2026-12-10T02:00:00Z', seller_licence: { full_name: 'Sam Seller', licence_no: 'WL123' },
   buyer_licence: { full_name: 'Bo Buyer', licence_no: 'WL777', address: '7 Rd' }, from_name: null, include_notes: false, share_seller_licence: true, batch: null }];
 const handle = async (path, m, u, body) => {
   if (path.endsWith('/transfers') && m === 'GET') return transfers;
+  if (path.endsWith('/expenses')) {
+    if (m === 'GET') return expenses;
+    if (m === 'POST') { expenses.push({ id: 'e' + (++n), created_at: new Date().toISOString(), ...JSON.parse(body) }); return []; }
+    if (m === 'DELETE') { const id = u.searchParams.get('id').replace('eq.', ''); expenses.splice(expenses.findIndex(x => x.id === id), 1); return null; }
+  }
   if (path.endsWith('/sales')) {
     if (m === 'GET') return sales;
     if (m === 'POST') { const b = JSON.parse(body); const row = { id: 's' + (++n), ref: null, buyer: null, price: null, price_text: null, ...b };
@@ -58,6 +63,28 @@ const handle = async (path, m, u, body) => {
     const dl = pg.waitForEvent('download', { timeout: 10000 }); await B('Download CSV (Excel)').click(); const d = await dl;
     const txt = fs.readFileSync(await d.path(), 'utf8'); const rows = txt.trim().split('\r\n');
     if (rows.length !== 4 || !/"Price \(\$\)"/.test(rows[0]) || !rows.some(r => r.includes('"ER101; ER102"') && r.includes('"1200"')) || !rows.some(r => r.includes('"ER099"') && r.includes('"450"'))) throw new Error(txt);
+  });
+  await step('an expense shows on Expenses and as profit', async () => {
+    await B('Expenses').click(); await L('Amount').fill('$150'); await B('Food').click(); await L('Note (optional)').fill('rats'); await B('Add expense').click();
+    await T('Spent $150').waitFor({ timeout: 10000 }); await T('Food: $150').waitFor();
+    if (expenses.length !== 1 || expenses[0].amount !== 150 || expenses[0].category !== 'Food') throw new Error(JSON.stringify(expenses));
+    await pg.goBack(); await T('Expenses · $150').waitFor({ timeout: 10000 }); await T('Profit $1,800').waitFor();
+    await pg.screenshot({ path: `${SP}/sa-3-profit.png`, fullPage: true });
+  });
+  await step('licence record report lists the sales', async () => {
+    await B('Licence record report').click(); await T(/4 sold/).waitFor({ timeout: 10000 }); await T('To Old Buyer').waitFor(); await T('To Bo Buyer').waitFor();
+    const dl = pg.waitForEvent('download', { timeout: 10000 }); await B('Download CSV (Excel)').click(); const d = await dl;
+    const txt = fs.readFileSync(await d.path(), 'utf8'); if (txt.trim().split('\r\n').length !== 5 || !txt.includes('"Sold"') || !txt.includes('"Licence WL777, 7 Rd"')) throw new Error(txt);
+    await pg.screenshot({ path: `${SP}/sa-4-report.png`, fullPage: true });
+  });
+  await step('licence expiring soon shows on the Overview', async () => {
+    const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-AU' });
+    const soon = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+    await mockSupabase(ctx2, data, { handle, licence: { full_name: 'Sam Seller', licence_no: 'WL123', address: '1 St', expires: soon } });
+    const p2 = await ctx2.newPage(); await p2.goto('http://localhost:8099/', { waitUntil: 'networkidle' });
+    await p2.getByLabel('Email', { exact: true }).fill('mock@example.com'); await p2.getByLabel('Password', { exact: true }).fill('whatever-1');
+    await p2.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await p2.getByText(/Your wildlife licence expires in (19|20|21) days/).first().waitFor({ timeout: 15000 }); await ctx2.close();
   });
   await step('animals CSV downloads from Account', async () => {
     await pg.goto('http://localhost:8099/account', { waitUntil: 'networkidle' });

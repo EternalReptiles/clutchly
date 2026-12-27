@@ -15,6 +15,7 @@ import { usePlan } from '../../lib/plan';
 import { goPro } from '../../lib/goPro';
 import { PENDING_KEY, awaitingApproval, type Transfer } from '../../lib/transfers';
 import { PENDING_ANIMAL_KEY, PENDING_PRO_KEY } from '../../lib/labels';
+import { LicenceReminder } from '../../lib/LicenceReminder';
 
 // Requests waiting for approval: one card per bulk link (its animals together), one per single link.
 const requestCards = (ts: Transfer[]) => {
@@ -62,6 +63,7 @@ export default function Overview() {
     {requestCards(requests).map(x => <Card key={x.key} onPress={() => x.batch ? r.push(`/handover?batch=${x.batch}`) : x.items[0].animal_id && r.push(`/animal/${x.items[0].animal_id}`)}>
       <Text style={s.h}>Handover waiting for you</Text>
       <Text style={{ color: C.ink }}>{x.items[0].buyer_licence?.full_name ?? 'A buyer'} has asked for {x.items.length > 1 ? `${x.items.length} animals` : x.items[0].animal_name ?? 'an animal'}. Tap to check their details and approve.</Text></Card>)}
+    <LicenceReminder />
     {askPush && rows.length > 0 ? <Card>
       <Text style={s.h}>Morning reminders?</Text>
       <Text style={s.mu}>Get one notification a morning with how many animals are due, and a heads-up before lays and pairing season.</Text>

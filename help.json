@@ -115,6 +115,22 @@
         {
           "q": "How do I keep a list of people waiting for an animal?",
           "a": "**Animals > Waitlist > Add someone**: their name, contact, and the species, sex and genes they're after. Each person shows the animals you own that match, and a matching animal shows them on its page. Tap **Done** when they're sorted. To let people add themselves, tap **Make my waitlist link** and share it on Instagram, Facebook or in a message. They fill in their details without an account, and you get an email for each one."
+        },
+        {
+          "q": "Can I track expenses and profit?",
+          "a": "Yes. **Account > Sales and purchases > Expenses**: add what you spend on food, enclosures, power, vet bills and so on. Sales and purchases then shows profit (sales, less animals bought and expenses) for this financial year and calendar year. Expenses has its own CSV download for your accountant."
+        },
+        {
+          "q": "Is there a report for my wildlife licence records?",
+          "a": "**Account > Sales and purchases > Licence record report** lists every animal that hatched, was bought or was sold in a period, by species, with the other person's name and licence number. Use it to fill in your official records; it doesn't replace them. Deaths and escapes aren't tracked in Clutchly, so add those yourself."
+        },
+        {
+          "q": "How do I contact someone on my waitlist?",
+          "a": "Open a matching animal's page, or the Waitlist, and tap **Message**. It opens an email or text message with the offer written for you. If their contact is an Instagram or Facebook name, the message is copied so you can paste it there."
+        },
+        {
+          "q": "Will Clutchly remind me when my wildlife licence is due?",
+          "a": "Yes, if you add its expiry date in **Account > Wildlife licence**. The Overview shows a reminder from 60 days before it expires."
         }
       ]
     },

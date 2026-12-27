@@ -9,6 +9,7 @@ import { useMorphs } from '../lib/useGenes';
 import { Btn, C, Card, Chips, Input, confirm, notify, s } from '../lib/ui';
 import { SpeciesPicker } from '../lib/SpeciesPicker';
 import { WaitlistLinkCard } from '../lib/WaitlistLinkCard';
+import { messageWaiter } from '../lib/messageWaiter';
 import { addWait, deleteWait, listWaitlist, setWaitDone, wantMatches, wantText, type Wait } from '../lib/waitlist';
 
 const ANY = 'Any species';
@@ -43,6 +44,7 @@ export default function Waitlist() {
       {!w.done_at && m.slice(0, 10).map(a => <Text key={a.id} onPress={() => r.push(`/animal/${a.id}`)} accessibilityRole="link" style={{ color: C.ink, textDecorationLine: 'underline', marginTop: 2 }}>
         {a.name} · {a.sex}{morphs[a.id] ? ` · ${morphs[a.id]}` : ''}</Text>)}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+        {!w.done_at && m.length > 0 && <Btn solid t="Message" onPress={() => messageWaiter(w, m.slice(0, 10).map(a => ({ ...a, morph: morphs[a.id] })))} />}
         <Btn t={w.done_at ? 'Back on the list' : 'Done'} onPress={() => setWaitDone(w.id, !w.done_at).then(load, e => notify('Couldn\'t save', e.message))} />
         <Btn t="Delete" onPress={() => confirm('Delete this entry?', `${w.name} comes off the waitlist.`, 'Delete', () => deleteWait(w.id).then(load, e => notify('Couldn\'t delete', e.message)))} /></View>
     </Card>; };
