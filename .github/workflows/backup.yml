@@ -35,5 +35,5 @@ jobs:
           ls -l "$f"
           [ "$(stat -c %s "$f")" -gt 10000 ] || { echo "::error::Backup is suspiciously small"; exit 1; }
           echo "FILE=$f" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: '${{ env.FILE }}', path: '${{ env.FILE }}', retention-days: 30, compression-level: 0 }
