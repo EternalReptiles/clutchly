@@ -21,3 +21,10 @@ export function requestEmail(rows: ReqRow[], siteUrl: string) {
       'Check their name and licence, then approve or decline in Clutchly' + (batch ? ':' : ' (it\'s on your Overview).'), '',
       batch ? `${site(siteUrl)}/app/handover?batch=${batch}` : `${site(siteUrl)}/app`].join('\n') };
 }
+export type WaitRow = { name: string; contact: string | null; species: string | null; sex: string; wants: string | null; notes: string | null };
+export function waitlistEmail(w: WaitRow, siteUrl: string) {
+  const what = [[w.sex !== 'Any' ? w.sex : '', w.species ?? 'any species'].filter(Boolean).join(' '), w.wants?.trim()].filter(Boolean).join(', ');
+  return { subject: `${w.name} joined your waitlist`,
+    text: [`${w.name} added themselves to your waitlist with your waitlist link.`, '', `Wants: ${what}`,
+      w.contact ? `Contact: ${w.contact}` : '', w.notes ? `Notes: ${w.notes}` : '', '', `${site(siteUrl)}/app/waitlist`].filter((l, i, a) => l || a[i - 1]).join('\n') };
+}
