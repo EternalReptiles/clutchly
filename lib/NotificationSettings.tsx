@@ -9,8 +9,8 @@ import { usePlan } from './plan';
 import { goPro } from './goPro';
 import { Btn, C, Card, Input, notify, s } from './ui';
 
-type NS = { feed_due: boolean; lay_soon: boolean; pairing_soon: boolean; notify_hour: number; timezone: string };
-const DEFAULTS: Omit<NS, 'timezone'> = { feed_due: true, lay_soon: true, pairing_soon: true, notify_hour: 7 };
+type NS = { feed_due: boolean; lay_soon: boolean; pairing_soon: boolean; email_buyers: boolean; notify_hour: number; timezone: string };
+const DEFAULTS: Omit<NS, 'timezone'> = { feed_due: true, lay_soon: true, pairing_soon: true, email_buyers: true, notify_hour: 7 };
 const validZone = (z: string) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return true; } catch { return false; } };
 
 /** Notifications card on the Account screen. Settings apply to all of the user's phones; on/off is per phone. */
@@ -18,7 +18,7 @@ export function NotificationSettings() {
   const [ns, setNs] = useState<NS | null>(null); const [here, setHere] = useState(false); const [busy, setBusy] = useState(false);
   const [zone, setZone] = useState('');
   const load = useCallback(async () => {
-    const { data } = await supabase.from('notification_settings').select('feed_due,lay_soon,pairing_soon,notify_hour,timezone').maybeSingle();
+    const { data } = await supabase.from('notification_settings').select('feed_due,lay_soon,pairing_soon,email_buyers,notify_hour,timezone').maybeSingle();
     const v = (data as NS) ?? { ...DEFAULTS, timezone: deviceTimeZone() }; setNs(v); setZone(v.timezone);
     setHere(await pushEnabledHere());
   }, []);
@@ -42,7 +42,7 @@ export function NotificationSettings() {
 
   if (!ns) return null;
   const phoneZone = deviceTimeZone();
-  const row = (k: 'feed_due' | 'lay_soon' | 'pairing_soon', label: string, sub: string) => (
+  const row = (k: 'feed_due' | 'lay_soon' | 'pairing_soon' | 'email_buyers', label: string, sub: string) => (
     <View style={[s.row, { marginTop: 10 }]}><View style={{ flex: 1 }}><Text style={{ color: C.ink }}>{label}</Text><Text style={s.mu}>{sub}</Text></View>
       <Switch value={ns[k]} onValueChange={v => save({ [k]: v })} accessibilityLabel={label}
         trackColor={{ true: C.ink, false: C.bd }} thumbColor={C.card} ios_backgroundColor={C.bd} /></View>);
@@ -56,6 +56,7 @@ export function NotificationSettings() {
     {row('feed_due', 'Feeds due today', 'How many animals are due, skipping species in their feeding pause')}
     {row('lay_soon', 'Lay or birth coming up', '7 days before the estimated date')}
     {row('pairing_soon', 'Pairing season', "3 days before a species' pairing start")}
+    {row('email_buyers', 'Email me when a buyer responds', 'When a buyer fills in your details form or asks for animals on a handover link (free, by email)')}
     <Text style={[s.mu, { marginTop: 12 }]}>Send at</Text>
     <View style={[s.row, { marginTop: 4 }]}>
       <Btn t="−" onPress={() => save({ notify_hour: (ns.notify_hour + 23) % 24 })} />
