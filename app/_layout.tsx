@@ -90,6 +90,8 @@ export default function Root() {
         <Stack.Screen name="labels" options={{ title: 'Print labels' }} />
         <Stack.Screen name="scan" options={{ title: 'Scan a label' }} />
         <Stack.Screen name="records" options={{ title: 'Sales and purchases' }} />
+        <Stack.Screen name="waitlist" options={{ title: 'Waitlist' }} />
+        <Stack.Screen name="season-summary" options={{ title: 'Season summary' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

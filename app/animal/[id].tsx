@@ -19,6 +19,7 @@ import { eventLabel, newestFirst, refusalStats, shedStats, weightSeries, type Ev
 import { Btn, Chips, DateField, Input, Label, confirm, notify, s, C } from '../../lib/ui';
 import { Handover } from '../../lib/Handover';
 import { SaleRecordCard } from '../../lib/SaleRecordCard';
+import { WaitlistMatches } from '../../lib/WaitlistMatches';
 
 type Form = { name: string; species: string; sex: string; status: string; dob: string | null; feed_every: string; notes: string };
 const blank: Form = { name: '', species: '', sex: 'Female', status: 'Active', dob: null, feed_every: '', notes: '' };
@@ -139,6 +140,7 @@ export default function AnimalScreen() {
     </View>}
     {!isNew && genesSection}
     {!isNew && <PhotoGallery animalId={id} />}
+    {!isNew && animal && <WaitlistMatches animal={animal as any} morph={morph} />}
     {!isNew && animal && <Handover animalId={id} name={animal.name} onAccepted={() => setA(f => ({ ...f, status: 'Sold' }))} />}
     {!isNew && animal && <SaleRecordCard animalId={id} />}
     {feedInfo && <View style={[s.card, { marginTop: 14 }]} accessibilityLabel="Next feed">

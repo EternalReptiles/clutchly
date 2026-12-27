@@ -103,6 +103,18 @@
         {
           "q": "Why do I need to add my wildlife licence?",
           "a": "Buyers and sellers need each other's full name, licence number and address for their records. Save them once in **Account > Wildlife licence**, and every handover swaps them, so nobody has to find and send them. Every handover is listed in **Account > Sales and purchases**."
+        },
+        {
+          "q": "Can Clutchly tell me when a buyer fills in my form or asks for animals?",
+          "a": "Yes. You get an email as soon as a buyer fills in your buyer details form, or asks for animals on your handover link. Turn it off in **Account > Notifications > Email me when a buyer responds**."
+        },
+        {
+          "q": "How do I keep track of what I sold animals for?",
+          "a": "Tick **Mark them Sold** when you make a buyer PDF, and the sale (with the price you typed) goes into **Account > Sales and purchases**. For handovers, open Sales and purchases and tap **Add price**. It shows totals for this financial year (1 July to 30 June) and calendar year, and **Download CSV** gives you a spreadsheet for your records or your accountant."
+        },
+        {
+          "q": "How do I keep a list of people waiting for an animal?",
+          "a": "**Animals > Waitlist > Add someone**: their name, contact, and the species, sex and genes they're after. Each person shows the animals you own that match, and a matching animal shows them on its page. Tap **Done** when they're sorted."
         }
       ]
     },
@@ -136,7 +148,7 @@
         },
         {
           "q": "How do I get a copy of my data?",
-          "a": "**Account > Download my data** saves a file with all your animals, history, pairings, routine, licence details, handovers and photo list. It works on the free and Pro plans."
+          "a": "**Account > Download my data** saves a file with all your animals, history, pairings, routine, licence details, handovers and photo list. It works on the free and Pro plans. For a spreadsheet, tap **Download animals (CSV)** next to it; Sales and purchases has its own CSV."
         },
         {
           "q": "How do I delete my account?",

@@ -44,7 +44,7 @@ export default function Animals() {
     <View style={{ marginTop: 8 }}><Btn solid t="+ Add" onPress={() => r.push('/animal/new')} /></View></View>
     <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}><Btn t="Feed" onPress={() => r.push('/feed')} />
       {(Platform.OS !== 'web' || webCameraAvailable()) && <Btn t="Scan" onPress={() => r.push('/scan')} />}<Btn t="Labels" onPress={() => r.push('/labels')} />
-      <Btn t="Bulk add" onPress={() => r.push('/import')} /><Btn t="Hand over" onPress={() => r.push('/handover')} />
+      <Btn t="Bulk add" onPress={() => r.push('/import')} /><Btn t="Hand over" onPress={() => r.push('/handover')} /><Btn t="Waitlist" onPress={() => r.push('/waitlist')} />
       <Btn solid={nActive > 0} t={`Sort & filter${nActive ? ` (${nActive})` : ''}`} onPress={() => setShowF(v => !v)} /></View>
     {showF && <View style={[s.card, { marginTop: 8 }]} accessibilityLabel="Sort and filter">
       <Text style={s.mu}>Sort</Text><Chips opts={SORTS} v={f.sort} on={v => setFilter({ sort: v })} />

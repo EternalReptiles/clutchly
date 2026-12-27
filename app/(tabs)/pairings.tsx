@@ -15,6 +15,7 @@ export default function Pairings() {
   const refresh = async () => { setRefreshing(true); await sync(); setRefreshing(false); };
   return (<View style={s.page}><View style={{ flexDirection: 'row', gap: 8 }}><View style={{ flex: 1 }}><Btn solid t="+ New pairing" onPress={() => r.push('/pairing/new')} /></View>
     <Btn t="Morph calculator" onPress={() => r.push('/calculator')} /></View>
+    <View style={{ marginTop: 6 }}><Btn t="Season summary" onPress={() => r.push('/season-summary')} /></View>
     <FlatList data={rows} keyExtractor={p => p.id!}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.ink} />}
       ListEmptyComponent={ready ? <EmptyState title="No pairings yet" text="Start one when a pair goes in together, and follow it through to hatchlings." /> : <Text style={[s.mu, { marginTop: 12 }]}>Loading…</Text>}
