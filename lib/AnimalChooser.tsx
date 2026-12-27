@@ -3,7 +3,7 @@
 // Opened with an animal already chosen (a saved pairing), it shows just that one with a Change button.
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { fmt } from './logic';
+import { fmt, isOwned } from './logic';
 import { Btn, C, Input, s } from './ui';
 import { animalLabels } from './derived';
 
@@ -24,7 +24,7 @@ export function AnimalChooser({ animals, value, onChange, morphs, label }: { ani
         accessibilityLabel={`${labels.get(a.id) ?? a.name}, ${[morphs[a.id], a.species].filter(Boolean).join(', ')}`}
         style={[s.card, { marginTop: 6, marginBottom: 0, flexDirection: 'row', alignItems: 'center', gap: 8 }, on && { backgroundColor: C.ink, borderColor: C.ink }]}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: on ? C.bg : C.ink, fontWeight: '700' }}>{labels.get(a.id) ?? a.name}{a.status === 'Sold' ? ' (sold)' : ''}</Text>
+          <Text style={{ color: on ? C.bg : C.ink, fontWeight: '700' }}>{labels.get(a.id) ?? a.name}{!isOwned(a) ? ` (${String(a.status).toLowerCase()})` : ''}</Text>
           {morphs[a.id] ? <Text style={{ color: on ? C.bg : C.ink }}>{morphs[a.id]}</Text> : null}
           <Text style={{ color: on ? C.bg : C.mu, fontSize: 13 }}>{a.species}{a.dob ? ` · hatched ${fmt(a.dob)}` : ''}</Text></View>
         {on && <Text style={{ color: C.bg, fontWeight: '700' }}>✓</Text>}

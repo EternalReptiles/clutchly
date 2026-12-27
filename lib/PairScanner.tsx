@@ -5,6 +5,7 @@ import { Modal, Platform, Text, View } from 'react-native';
 import { SafeAreaView } from './ModalSafeArea';
 import { LabelScanner } from './LabelScanner';
 import { Btn, C, s } from './ui';
+import { isOwned } from './logic';
 
 type A = { id: string; name: string; sex: string; status: string };
 export function PairScanner({ open, onClose, animals, female, male, onPick }: { open: boolean; onClose: () => void; animals: A[];
@@ -19,7 +20,7 @@ export function PairScanner({ open, onClose, animals, female, male, onPick }: { 
     if (id === last.current) return; last.current = id;
     const a = animals.find(x => x.id === id);
     if (!a) return setMsg('That label is for an animal that isn\'t in your collection.');
-    if (a.status === 'Sold') return setMsg(`${a.name} is marked Sold.`);
+    if (!isOwned(a)) return setMsg(`${a.name} is marked ${a.status}.`);
     if (a.sex !== 'Female' && a.sex !== 'Male') return setMsg(`${a.name}'s sex isn't set. Set it on its page first.`);
     const role = a.sex === 'Female' ? 'female_id' : 'male_id';
     onPick(role, a.id); picked.current = { ...picked.current, [role === 'female_id' ? 'f' : 'm']: a.id };

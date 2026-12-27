@@ -29,4 +29,8 @@ ok(run({ sort: 'Youngest', status: 'All' }) === 'ER3,ER2,ER10,ER4', 'youngest fi
 ok(run({ sort: 'Newest added', status: 'All' }) === 'ER2,ER3,ER10,ER4', 'newest added first', run({ sort: 'Newest added' }));
 ok(F.activeFilters({ ...F.DEFAULT_FILTER, sex: 'Male', notFed: 14, q: 'x', sort: 'Species' }) === 2, 'active filter count');
 ok(F.activeFilters({ ...F.DEFAULT_FILTER, status: 'Sold' }) === 1, 'showing sold counts as a filter');
+{ const rows = [{ id: '1', name: 'A', species: 'Carpet python', sex: 'Female', status: 'Active' }, { id: '2', name: 'B', species: 'Carpet python', sex: 'Female', status: 'Died' },
+    { id: '3', name: 'C', species: 'Carpet python', sex: 'Female', status: 'Escaped' }, { id: '4', name: 'D', species: 'Carpet python', sex: 'Female', status: 'Sold' }];
+  const ids = st => F.filterAnimals(rows, { ...F.DEFAULT_FILTER, status: st }, {}, '2026-12-27').map(a => a.id).join('');
+  ok(ids(F.OWNED) === '1' && ids(F.LOST_F) === '23' && ids('Sold') === '4' && ids(F.ALL) === '1234', 'owned, died or escaped, sold, all'); }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

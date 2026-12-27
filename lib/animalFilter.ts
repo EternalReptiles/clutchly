@@ -1,7 +1,7 @@
 // The Animals list's search, filters and sort (pure; tests/animalFilter.test.mjs). Search matches the ID, species and
 // genes ("jaguar", "het albino"); filters: sex, species, owned/sold, and not fed for N days or more.
 // Sold animals are left out unless asked for: the list is the collection you have now.
-import { diffDays } from './logic';
+import { diffDays, LOST, isOwned } from './logic';
 
 export type ListAnimal = { id: string; name: string; species: string; sex: string; status: string; dob?: string | null;
   last_feed?: string | null; created_at?: string | null };
@@ -9,7 +9,8 @@ export type ListFilter = { q: string; sex: string; species: string; status: stri
 export const ANY = 'Any';
 export const SEXES_F = [ANY, 'Female', 'Male', 'Unknown'];
 export const OWNED = 'Owned', ALL = 'All';
-export const STATUSES_F = [OWNED, 'Sold', ALL];
+export const LOST_F = 'Died or escaped';
+export const STATUSES_F = [OWNED, 'Sold', LOST_F, ALL];
 export const NOT_FED = [0, 14, 30, 60];   // 0: any
 export const SORTS = ['ID', 'Species', 'Longest unfed', 'Youngest', 'Newest added'];
 export const DEFAULT_FILTER: ListFilter = { q: '', sex: ANY, species: ANY, status: OWNED, notFed: 0, sort: 'ID' };
@@ -25,8 +26,8 @@ export const upgradeFilter = <T extends { status: string }>(f: T): T => f.status
 export function filterAnimals<T extends ListAnimal>(rows: T[], f: ListFilter, morphs: Record<string, string>, today: string): T[] {
   const out = rows.filter(a => matches(a, f.q, morphs[a.id])
     && (f.sex === ANY || a.sex === f.sex) && (f.species === ANY || a.species === f.species)
-    && (f.status === ALL || (f.status === 'Sold' ? a.status === 'Sold' : a.status !== 'Sold'))
-    && (!f.notFed || (a.status !== 'Sold' && (!a.last_feed || diffDays(today, a.last_feed) >= f.notFed))));
+    && (f.status === ALL || (f.status === 'Sold' ? a.status === 'Sold' : f.status === LOST_F ? LOST.includes(a.status) : isOwned(a)))
+    && (!f.notFed || (isOwned(a) && (!a.last_feed || diffDays(today, a.last_feed) >= f.notFed))));
   const s = f.sort;
   return out.sort(s === 'Species' ? (a, b) => a.species.localeCompare(b.species) || byId(a, b)
     : s === 'Longest unfed' ? (a, b) => (a.last_feed ?? '').localeCompare(b.last_feed ?? '') || byId(a, b)   // never fed first

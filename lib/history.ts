@@ -1,7 +1,7 @@
 // Pure helpers for an animal's history: stats, chart data, filtering. No React Native imports (unit-tested).
 import { addDays, diffDays } from './logic';
 
-export type Kind = 'feed' | 'shed' | 'weight' | 'in_shed';
+export type Kind = 'feed' | 'shed' | 'weight' | 'in_shed' | 'clean';
 export type Ev = { id: string; animal_id: string; kind: Kind; on_date: string; ok: boolean | null; food: string | null;
   grams: number | null; note?: string | null; created_at?: string };
 
@@ -9,7 +9,7 @@ export const newestFirst = (a: Ev, b: Ev) => b.on_date.localeCompare(a.on_date) 
 // A feed entry is Fed (ok true), Refused (ok false) or Not offered (ok null: skipped on purpose; moves the schedule on
 // but isn't counted as a feed or a refusal).
 export const eventLabel = (e: Ev) => e.kind === 'feed' ? (e.ok === null ? 'Not offered' : e.ok ? 'Fed' : 'Refused') + (e.food ? ` (${e.food})` : '')
-  : e.kind === 'weight' ? `${e.grams} g` : e.kind === 'in_shed' ? 'In shed' : 'Shed';
+  : e.kind === 'weight' ? `${e.grams} g` : e.kind === 'in_shed' ? 'In shed' : e.kind === 'clean' ? 'Cleaned' : 'Shed';
 
 /** Average days between consecutive sheds (null with fewer than two sheds). */
 export function shedStats(events: Ev[]): { count: number; avgDays: number | null } {

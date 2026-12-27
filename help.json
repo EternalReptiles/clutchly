@@ -19,6 +19,10 @@
         {
           "q": "Can two animals have the same ID?",
           "a": "No. Each animal's ID must be different: if you type one that's already in your collection, the app says **This ID already exists** and won't save until you choose another. **Bulk add** skips rows with an ID you already have. If a handover brings in an animal with an ID you already use, its copy gets a number added, like **ER001 (2)**."
+        },
+        {
+          "q": "An animal died or escaped. What do I do?",
+          "a": "Open its page and set **Status** to **Died** or **Escaped**, with the date and (if you like) the cause. It leaves your animals list, feeds and the free-plan count, and shows in the licence record report. Find it again with the **Died or escaped** button on the Animals tab. Its records are kept."
         }
       ]
     },
@@ -36,6 +40,18 @@
         {
           "q": "Can I feed a whole rack at once?",
           "a": "Yes. On **Overview** tap **Feed all** to open everything that's due already marked Fed, or tap **Feed** on the Animals tab. Set the date and food once, change any animal to **Refused**, tap again to leave one out, then **Save**."
+        },
+        {
+          "q": "How do I keep track of food in the freezer?",
+          "a": "**Animals > Food stock**: add each food (e.g. medium rat) with how many you have, and when to warn you. When you log a feed as **Fed** with that food (tap its name under the Food box), one comes off. Refused and not-offered feeds don't count. **Add stock** tops it up, and a cost you enter goes into Expenses. The Overview warns you when a food runs low."
+        },
+        {
+          "q": "Can Clutchly remind me to clean enclosures?",
+          "a": "Yes. On the **Season** tab, open a species and fill in **Full clean every (days)**, or set it for one animal on its page. Animals due a clean show on the Overview and in **Animals > Cleaning**, where you tick them off (or **Mark all cleaned today**). You can also tap **Cleaned** on an animal's page."
+        },
+        {
+          "q": "How do I record a vet visit or a treatment?",
+          "a": "On the animal's page, under **Health**, tap **Add health record**: the type, what it was, the date and notes. For a course (e.g. mite spray every 7 days), choose **Course**, how often and how many more doses. The next dose shows on the Overview when it's due; tap **Given** to record it."
         }
       ]
     },

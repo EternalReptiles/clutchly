@@ -5,7 +5,7 @@ import { GeneEditor } from '../../lib/GeneEditor';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { insert, insertMany, remove, update, useStore } from '../../lib/store';
-import { SEXES, addDays, diffDays, feedHold, fmt, interval, isPaused, seasonFor, today } from '../../lib/logic';
+import { LOST, SEXES, addDays, diffDays, feedHold, fmt, interval, isOwned, isPaused, seasonFor, today } from '../../lib/logic';
 import { withStatus } from '../../lib/derived';
 import { SpeciesPicker } from '../../lib/SpeciesPicker';
 import { PhotoGallery } from '../../lib/PhotoGallery';
@@ -20,9 +20,11 @@ import { Btn, Chips, DateField, Input, Label, confirm, notify, s, C } from '../.
 import { Handover } from '../../lib/Handover';
 import { SaleRecordCard } from '../../lib/SaleRecordCard';
 import { WaitlistMatches } from '../../lib/WaitlistMatches';
+import { HealthCard } from '../../lib/HealthCard';
+import { FoodChips } from '../../lib/FoodChips';
 
-type Form = { name: string; species: string; sex: string; status: string; dob: string | null; feed_every: string; notes: string };
-const blank: Form = { name: '', species: '', sex: 'Female', status: 'Active', dob: null, feed_every: '', notes: '' };
+type Form = { name: string; species: string; sex: string; status: string; dob: string | null; feed_every: string; notes: string; lost_on: string | null; lost_cause: string; clean_every: string };
+const blank: Form = { name: '', species: '', sex: 'Female', status: 'Active', dob: null, feed_every: '', notes: '', lost_on: null, lost_cause: '', clean_every: '' };
 
 export default function AnimalScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(); const isNew = id === 'new'; const r = useRouter();
@@ -40,7 +42,7 @@ export default function AnimalScreen() {
     }
     if (animal && !loaded) {
       setA({ name: animal.name, species: animal.species, sex: animal.sex, status: animal.status, dob: animal.dob ?? null,
-        feed_every: animal.feed_every ? String(animal.feed_every) : '', notes: animal.notes ?? '' });
+        feed_every: animal.feed_every ? String(animal.feed_every) : '', notes: animal.notes ?? '', lost_on: animal.lost_on ?? null, lost_cause: animal.lost_cause ?? '', clean_every: animal.clean_every ? String(animal.clean_every) : '' });
       setLoaded(true);
     }
   }, [animal, isNew, loaded, st.animals]);
@@ -80,14 +82,18 @@ export default function AnimalScreen() {
   // Each ID is used once in a collection (ignoring capitals and spaces at the ends).
   const idTaken = !!a.name.trim() && st.animals.some(x => x.id !== id && String(x.name).trim().toLowerCase() === a.name.trim().toLowerCase());
   const save = () => {
-    const takesPlace = a.status !== 'Sold' && (isNew || animal?.status === 'Sold'); // adding an owned animal, or un-selling one
+    const takesPlace = isOwned(a) && (isNew || !isOwned(animal ?? { status: 'Sold' })); // adding an owned animal, or bringing one back
     if (takesPlace && !plan.isPro && plan.remaining <= 0) return goPro(`Free accounts can have up to ${plan.freeAnimals} owned animals (animals marked Sold don't count), and you have ${plan.count}. Mark an animal as Sold or delete one, or go Pro for unlimited animals.`);
     const name = a.name.trim(); if (!name) return notify('Give the animal a name or ID');
     if (idTaken) return notify('This ID already exists', `You already have an animal called ${name}. Choose another ID.`);
     if (!a.species) return notify('Choose a species');
     const every = a.feed_every.trim() ? parseInt(a.feed_every, 10) : null;
     if (every !== null && (isNaN(every) || every < 1 || every > 365)) return notify('Feed interval must be 1 to 365 days, or blank');
-    const body = { name, species: a.species, sex: a.sex, status: a.status, dob: a.dob, feed_every: every, notes: a.notes.trim() || null };
+    const cleanEvery = a.clean_every.trim() ? parseInt(a.clean_every, 10) : null;
+    if (cleanEvery !== null && (isNaN(cleanEvery) || cleanEvery < 1 || cleanEvery > 365)) return notify('Clean every 1 to 365 days, or blank');
+    const lost = LOST.includes(a.status);
+    const body = { name, species: a.species, sex: a.sex, status: a.status, dob: a.dob, feed_every: every, notes: a.notes.trim() || null,
+      lost_on: lost ? a.lost_on ?? today() : null, lost_cause: lost ? a.lost_cause.trim() || null : null, clean_every: cleanEvery };
     if (isNew) { const row = insert('animals', body);
       insertMany('animal_genes', [...draftGenes.values()].map(x => ({ animal_id: row.id, gene_key: x.gene_key, state: x.state, het_pct: x.het_pct ?? null }))); }
     else update('animals', id, body);
@@ -122,9 +128,14 @@ export default function AnimalScreen() {
     {idTaken && <Text style={{ color: C.bad, marginTop: 4 }} accessibilityLiveRegion="polite">This ID already exists. Choose another.</Text>}
     <SpeciesPicker value={a.species} onChange={v => setA({ ...a, species: v })} />
     <Label t="Sex" /><Chips opts={SEXES} v={a.sex} on={v => setA({ ...a, sex: v })} />
-    <Label t="Status" /><Chips opts={['Active', 'Breeding', 'Resting', 'Sold']} v={a.status} on={v => setA({ ...a, status: v })} />
+    <Label t="Status" /><Chips opts={['Active', 'Breeding', 'Resting', 'Sold', 'Died', 'Escaped']} v={a.status} on={v => setA({ ...a, status: v, lost_on: LOST.includes(v) ? a.lost_on ?? today() : a.lost_on })} />
+    {LOST.includes(a.status) && <>
+      <DateField label={a.status === 'Died' ? 'Date it died' : 'Date it escaped'} value={a.lost_on ?? today()} onChange={v => setA({ ...a, lost_on: v || today() })} />
+      <Input label={a.status === 'Died' ? 'Cause (optional)' : 'What happened (optional)'} value={a.lost_cause} onChangeText={v => setA({ ...a, lost_cause: v })} placeholder={a.status === 'Died' ? 'e.g. respiratory infection' : 'e.g. lid left open'} />
+      <Text style={s.mu}>It comes off your animals list and feeds, and shows in the licence record report. Find it again under Died or escaped on the Animals tab.</Text></>}
     <DateField optional label="Hatch date" value={a.dob} onChange={v => setA({ ...a, dob: v })} />
     <Input label="Feed every N days (blank = species default from the Season tab)" keyboardType="number-pad" value={a.feed_every} onChangeText={v => setA({ ...a, feed_every: v })} />
+    <Input label="Full clean every N days (blank = species routine from the Season tab)" keyboardType="number-pad" value={a.clean_every} onChangeText={v => setA({ ...a, clean_every: v })} />
     <Input label="Notes" multiline value={a.notes} onChangeText={v => setA({ ...a, notes: v })} />
     {isNew && genesSection}
     <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}><Btn solid t="Save" onPress={save} />{!isNew && <Btn t="Print label" onPress={() => r.push(`/labels?ids=${id}`)} />}{!isNew && <Btn danger t="Delete" onPress={del} />}</View>
@@ -140,6 +151,7 @@ export default function AnimalScreen() {
     </View>}
     {!isNew && genesSection}
     {!isNew && <PhotoGallery animalId={id} />}
+    {!isNew && animal && <HealthCard animalId={id} />}
     {!isNew && animal && <WaitlistMatches animal={animal as any} morph={morph} />}
     {!isNew && animal && <Handover animalId={id} name={animal.name} onAccepted={() => setA(f => ({ ...f, status: 'Sold' }))} />}
     {!isNew && animal && <SaleRecordCard animalId={id} />}
@@ -155,6 +167,7 @@ export default function AnimalScreen() {
     {!isNew && <><Text style={[s.h, { marginTop: 22 }]}>Log</Text>
       <DateField label="Date" value={day} onChange={v => setDay(v || today())} />
       <Input label="Food" value={food} onChangeText={setFood} placeholder="e.g. medium rat" />
+      <FoodChips value={food} onChange={setFood} />
       <Input label="Weight (g)" keyboardType="decimal-pad" value={g} onChangeText={setG} />
       <Input label="Note (optional, saved with the next entry)" value={logNote} onChangeText={setLogNote} placeholder="e.g. regurgitated, bad shed on tail tip" />
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
@@ -162,7 +175,7 @@ export default function AnimalScreen() {
         <Btn t="Refused" onPress={() => log('feed', { ok: false, food: food.trim() || null })} />
         <Btn t="Not offered" onPress={() => log('feed', { ok: null })} />
         {feedInfo?.hold?.kind !== 'shed' && <Btn t="In shed" onPress={() => log('in_shed')} />}
-        <Btn t="Shed" onPress={() => log('shed')} /><Btn t="Weight" onPress={logWeight} /></View>
+        <Btn t="Shed" onPress={() => log('shed')} /><Btn t="Weight" onPress={logWeight} /><Btn t="Cleaned" onPress={() => log('clean')} /></View>
       <Text style={[s.h, { marginTop: 22 }]}>Growth</Text>
       <WeightChart points={weights} />
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>

@@ -1,6 +1,6 @@
 // The Overview tab: what's due now, the next 7 days day by day, things that need a look, and the last 7 days.
 // Pure (unit-tested in tests/overview.test.js); works from the local store, so it works offline.
-import { addDays, diffDays, estimates, feedHold, incubationDay, isPaused, nextFeed, seasonFor, type Animal, type FeedHold, type Pairing, type Season } from './logic';
+import { addDays, diffDays, estimates, feedHold, incubationDay, isPaused, nextFeed, seasonFor, type Animal, type FeedHold, type Pairing, type Season, isOwned } from './logic';
 
 export type Ev = { animal_id: string; kind: string; on_date: string; ok: boolean | null; created_at?: string };
 export type DayItem =
@@ -19,7 +19,7 @@ export type Overview = {
 };
 
 export function overview(animals: Animal[], events: Ev[], pairings: Pairing[], seasons: Season[], t: string): Overview {
-  const active = animals.filter(a => a.status !== 'Sold');
+  const active = animals.filter(isOwned);
   const byId = new Map(animals.map(a => [a.id, a]));
   const names = new Map(animals.map(a => [a.id, a.name]));
   const feedOn = (a: Animal, d: string) => { const sc = seasonFor(seasons, a.species); return !isPaused(sc, d) && !feedHold(a, pairings, d) ? nextFeed(a, sc, t) : null; };

@@ -4,13 +4,14 @@ import { supabase } from './supabase';
 import { matches } from './animalFilter';
 import brand from '../brand.json';
 import { cleanCode, shareText, showCode } from './transfers';
+import { isOwned } from './logic';
 
 export type Wait = { id: string; name: string; contact: string | null; species: string | null; sex: 'Any' | 'Female' | 'Male';
   wants: string | null; notes: string | null; created_at: string; done_at: string | null; from_link?: boolean };
 type A = { id: string; name: string; species: string; sex: string; status: string };
 
 export const wantMatches = (w: Pick<Wait, 'species' | 'sex' | 'wants'>, a: A, morph = '') =>
-  a.status !== 'Sold' && (!w.species || a.species === w.species) && (w.sex === 'Any' || a.sex === w.sex) && matches(a as any, w.wants ?? '', morph);
+  isOwned(a) && (!w.species || a.species === w.species) && (w.sex === 'Any' || a.sex === w.sex) && matches(a as any, w.wants ?? '', morph);
 /** What an entry is after, in words: "Female Jungle carpet python · jaguar het albino". */
 export const wantText = (w: Pick<Wait, 'species' | 'sex' | 'wants'>) =>
   [[w.sex !== 'Any' ? w.sex : '', w.species ?? 'Any species'].filter(Boolean).join(' '), w.wants?.trim()].filter(Boolean).join(' · ');

@@ -2,8 +2,9 @@
 import { useMemo } from 'react';
 import type { Animal, Pairing, Season } from './logic';
 import { useStore, type Row } from './store';
+import { isOwned } from './logic';
 
-export type Ev = { id: string; animal_id: string; kind: 'feed' | 'shed' | 'weight' | 'in_shed'; on_date: string; ok: boolean | null;
+export type Ev = { id: string; animal_id: string; kind: 'feed' | 'shed' | 'weight' | 'in_shed' | 'clean'; on_date: string; ok: boolean | null;
   food: string | null; grams: number | null; note?: string | null; created_at?: string };
 
 /** Animals with last_feed, last_shed, last_weight and in_shed filled in from their history. */
@@ -33,7 +34,7 @@ export function useCollection() {
 
 /** "15 animals" and "8 female · 6 male · 1 unknown": the animals you own (Sold ones aren't counted). */
 export function collectionSummary(animals: { sex: string; status: string }[]) {
-  const owned = animals.filter(a => a.status !== 'Sold');
+  const owned = animals.filter(isOwned);
   const by = (sx: string) => owned.filter(a => a.sex === sx).length;
   const parts = [by('Female') && `${by('Female')} female`, by('Male') && `${by('Male')} male`, by('Unknown') && `${by('Unknown')} unknown`];
   return { total: `${owned.length} animal${owned.length === 1 ? '' : 's'}`, detail: parts.filter(Boolean).join(' · ') };

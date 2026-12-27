@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { FALLBACK, dayText, today, diffDays, fmt, fmtDay } from '../../lib/logic';
+import { FALLBACK, dayText, today, diffDays, fmt, fmtDay, isOwned } from '../../lib/logic';
 import { speciesInfo, words } from '../../lib/species';
 import { overview } from '../../lib/overview';
 import { EmptyState, Greeting, Loading } from '../../lib/Brand';
@@ -16,6 +16,9 @@ import { goPro } from '../../lib/goPro';
 import { PENDING_KEY, awaitingApproval, type Transfer } from '../../lib/transfers';
 import { PENDING_ANIMAL_KEY, PENDING_PRO_KEY } from '../../lib/labels';
 import { LicenceReminder } from '../../lib/LicenceReminder';
+import { HealthDue } from '../../lib/HealthDue';
+import { FoodLow } from '../../lib/FoodLow';
+import { cleans } from '../../lib/cleaning';
 
 // Requests waiting for approval: one card per bulk link (its animals together), one per single link.
 const requestCards = (ts: Transfer[]) => {
@@ -26,7 +29,7 @@ const requestCards = (ts: Transfer[]) => {
 const PROMPT_KEY = 'clutchly.pushPromptDismissed';
 export default function Overview() {
   const r = useRouter(); const { ready, animals, seasons, events, pairings } = useCollection();
-  const rows = animals.filter(a => a.status !== 'Sold'); const cfg = ready ? seasons : null;
+  const rows = animals.filter(isOwned); const cfg = ready ? seasons : null;
   const [askPush, setAskPush] = useState(false); const [requests, setRequests] = useState<Transfer[]>([]); const plan = usePlan(); const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => { setRefreshing(true); await sync(); setRefreshing(false); };
   // Offer reminders once the user has animals (not on first launch), until they turn them on or say no.
@@ -50,6 +53,7 @@ export default function Overview() {
   const t = today();
   const morphs = useMorphs();   // genes under each name, to tell look-alike animals apart
   const o = useMemo(() => overview(animals, events, pairings, cfg || [], t), [animals, events, pairings, cfg, t]);
+  const cleansDue = useMemo(() => cleans(animals as any, events as any, cfg || [], t).filter(x => x.isDue).length, [animals, events, cfg, t]);
   const log = (id: string, ok: boolean) => { insert('events', { animal_id: id, kind: 'feed', ok, on_date: t }); };
   if (!ready) return <Loading />;
   const go = (x: { animalId?: string; pairingId?: string }) => x.animalId ? r.push(`/animal/${x.animalId}`) : x.pairingId ? r.push(`/pairing/${x.pairingId}`) : null;
@@ -64,6 +68,10 @@ export default function Overview() {
       <Text style={s.h}>Handover waiting for you</Text>
       <Text style={{ color: C.ink }}>{x.items[0].buyer_licence?.full_name ?? 'A buyer'} has asked for {x.items.length > 1 ? `${x.items.length} animals` : x.items[0].animal_name ?? 'an animal'}. Tap to check their details and approve.</Text></Card>)}
     <LicenceReminder />
+    <HealthDue animals={rows} />
+    <FoodLow />
+    {cleansDue > 0 && <Card onPress={() => r.push('/cleaning')}><Text style={s.h}>Cleaning due</Text>
+      <Text style={{ color: C.ink }}>{cleansDue} enclosure{cleansDue === 1 ? '' : 's'} due a full clean. Tap to tick them off.</Text></Card>}
     {askPush && rows.length > 0 ? <Card>
       <Text style={s.h}>Morning reminders?</Text>
       <Text style={s.mu}>Get one notification a morning with how many animals are due, and a heads-up before lays and pairing season.</Text>

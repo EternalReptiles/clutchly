@@ -88,6 +88,7 @@ export default function Settings() {
         <DateField mode="monthDay" optional label="Feeding resumes after" value={c.pause_to} onChange={v => save(sp, { pause_to: v })} />
         <DateField mode="monthDay" optional label={info.repro === 'python' ? 'Pairing starts' : 'Breeding starts'} value={c.pair_start} onChange={v => save(sp, { pair_start: v })} />
         {numFields.map(([k, l]) => <NumField key={`${sp}-${k}-${c[k] ?? ''}`} label={l} value={c[k]} hint={`${sg[k]} (suggested)`} onSave={v => save(sp, { [k]: v })} />)}
+        <NumField key={`${sp}-clean-${c.clean_every ?? ''}`} label="Full clean every (days)" value={c.clean_every} hint="Blank: no cleaning reminders" onSave={v => save(sp, { clean_every: v })} />
         <Text style={[s.mu, { marginTop: 12, fontWeight: '700' }]}>BREEDING TIMES</Text>
         {timeFields(info.repro).map(([k, l]) => <View key={k} style={[s.row, { paddingVertical: 4 }]} accessibilityLabel={`${l}: ${sg[k] != null ? `${sg[k]} days` : 'no figure'}`}>
           <Text style={{ flex: 1, color: C.ink }}>{l}</Text>

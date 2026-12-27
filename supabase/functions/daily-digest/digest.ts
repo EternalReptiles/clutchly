@@ -1,5 +1,5 @@
 // Pure rules for the morning notification. No Deno or network code here, so it can be tested anywhere.
-import { addDays, diffDays, estimates, feedHold, isPaused, nextFeed, seasonFor, type Animal, type Pairing, type Season } from './shared/logic.ts';
+import { addDays, diffDays, estimates, feedHold, isOwned, isPaused, nextFeed, seasonFor, type Animal, type Pairing, type Season } from './shared/logic.ts';
 import { speciesInfo } from './shared/species.ts';
 
 export type Settings = { feed_due: boolean; lay_soon: boolean; pairing_soon: boolean };
@@ -13,10 +13,10 @@ export function nextYearly(md: string, from: string): string {
   return at(y) >= from ? at(y) : at(y + 1);
 }
 
-/** Animals due (or overdue) to feed on `today`, skipping Sold animals, species in their feeding pause, and animals in
+/** Animals due (or overdue) to feed on `today`, skipping Sold, Died and Escaped animals, species in their feeding pause, and animals in
  * shed or with the male still in (lib/logic.ts feedHold). */
 export function dueToFeed(animals: Animal[], seasons: Season[], today: string, pairings: Pairing[] = []): Animal[] {
-  return animals.filter(a => a.status !== 'Sold').filter(a => {
+  return animals.filter(isOwned).filter(a => {
     const s = seasonFor(seasons, a.species);
     return !isPaused(s, today) && !feedHold(a, pairings, today) && diffDays(nextFeed(a, s, today), today) <= 0;
   });
@@ -41,7 +41,7 @@ export function buildDigest(today: string, settings: Settings, animals: Animal[]
       body: soon.map(x => `${x.f?.name ?? '?'} × ${x.m?.name ?? '?'}`).join(', ') });
   }
   if (settings.pairing_soon) {
-    const kept = new Set(animals.filter(a => a.status !== 'Sold').map(a => a.species));
+    const kept = new Set(animals.filter(isOwned).map(a => a.species));
     const starting = seasons.filter(s => s.pair_start && kept.has(s.species) && nextYearly(s.pair_start, today) === addDays(today, PAIRING_DAYS_BEFORE));
     if (starting.length) out.push({ kind: 'pairing', title: 'Pairing season soon',
       body: `${starting.map(s => s.species).join(', ')} ${starting.length === 1 ? 'pairing starts' : 'pairings start'} in ${PAIRING_DAYS_BEFORE} days` });

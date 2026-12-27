@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fmt, today } from '../lib/logic';
+import { fmt, today, isOwned } from '../lib/logic';
 import { useCollection } from '../lib/derived';
 import { useMorphs } from '../lib/useGenes';
 import { syncFresh, update } from '../lib/store';
@@ -40,7 +40,7 @@ function NewBatch() {
     getLicence().then(setLic, () => setLic('error'));
     AsyncStorage.getItem(FROM_KEY).then(v => v && setFrom(f => f || v), () => {});
   }, []));
-  const rows = useMemo(() => animals.filter(a => a.status !== 'Sold'), [animals]);
+  const rows = useMemo(() => animals.filter(isOwned), [animals]);
   const species = [...new Set(rows.map(a => a.species))].sort();
   const shown = rows.filter(a => (sp === ALL || a.species === sp) && (!q.trim() || `${a.name} ${morphs[a.id] ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())));
   const toggle = (id: string) => setPicked(p => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });

@@ -8,7 +8,7 @@ import { fmt, today } from '../../lib/logic';
 import { useCollection } from '../../lib/derived';
 import { sync } from '../../lib/store';
 import { Btn, C, Card, Chips, Input, s } from '../../lib/ui';
-import { ANY, DEFAULT_FILTER, NOT_FED, OWNED, SEXES_F, SORTS, STATUSES_F, activeFilters, filterAnimals, upgradeFilter, type ListFilter } from '../../lib/animalFilter';
+import { ANY, DEFAULT_FILTER, NOT_FED, OWNED, LOST_F, SEXES_F, SORTS, STATUSES_F, activeFilters, filterAnimals, upgradeFilter, type ListFilter } from '../../lib/animalFilter';
 import { useStore } from '../../lib/store';
 import { coverOf, useSignedUrls } from '../../lib/photos';
 import { Thumb } from '../../lib/PhotoGallery';
@@ -40,18 +40,23 @@ export default function Animals() {
   const l = useMemo(() => filterAnimals(rows, { ...f, q }, morphs, today()), [rows, f, q, morphs]);
   // Sold animals matching everything else, for the "Sold animals" button under the owned list.
   const soldHidden = useMemo(() => f.status === OWNED ? filterAnimals(rows, { ...f, q, status: 'Sold' }, morphs, today()).length : 0, [rows, f, q, morphs]);
+  const lostHidden = useMemo(() => f.status === OWNED ? filterAnimals(rows, { ...f, q, status: LOST_F }, morphs, today()).length : 0, [rows, f, q, morphs]);
+  const goneBtns = (soldHidden > 0 || lostHidden > 0) && <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+    {soldHidden > 0 && <Btn t={`Sold animals (${soldHidden})`} onPress={() => setFilter({ status: 'Sold' })} />}
+    {lostHidden > 0 && <Btn t={`Died or escaped (${lostHidden})`} onPress={() => setFilter({ status: LOST_F })} />}</View>;
   return (<View style={s.page}><View style={s.row}><View style={{ flex: 1 }}><Input placeholder="Search ID, species or genes" value={q} onChangeText={setQ} /></View>
     <View style={{ marginTop: 8 }}><Btn solid t="+ Add" onPress={() => r.push('/animal/new')} /></View></View>
     <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}><Btn t="Feed" onPress={() => r.push('/feed')} />
       {(Platform.OS !== 'web' || webCameraAvailable()) && <Btn t="Scan" onPress={() => r.push('/scan')} />}<Btn t="Labels" onPress={() => r.push('/labels')} />
       <Btn t="Bulk add" onPress={() => r.push('/import')} /><Btn t="Hand over" onPress={() => r.push('/handover')} /><Btn t="Waitlist" onPress={() => r.push('/waitlist')} />
+      <Btn t="Food stock" onPress={() => r.push('/food')} /><Btn t="Cleaning" onPress={() => r.push('/cleaning')} />
       <Btn solid={nActive > 0} t={`Sort & filter${nActive ? ` (${nActive})` : ''}`} onPress={() => setShowF(v => !v)} /></View>
     {showF && <View style={[s.card, { marginTop: 8 }]} accessibilityLabel="Sort and filter">
       <Text style={s.mu}>Sort</Text><Chips opts={SORTS} v={f.sort} on={v => setFilter({ sort: v })} />
       <Text style={[s.mu, { marginTop: 6 }]}>Sex</Text><Chips opts={SEXES_F} v={f.sex} on={v => setFilter({ sex: v })} />
       {speciesList.length > 1 && <><Text style={[s.mu, { marginTop: 6 }]}>Species</Text>
         <Chips opts={[ANY, ...speciesList]} v={speciesList.includes(f.species) ? f.species : ANY} on={v => setFilter({ species: v })} /></>}
-      <Text style={[s.mu, { marginTop: 6 }]}>Owned or sold</Text><Chips opts={STATUSES_F} v={f.status} on={v => setFilter({ status: v })} />
+      <Text style={[s.mu, { marginTop: 6 }]}>Owned, sold, died or escaped</Text><Chips opts={STATUSES_F} v={f.status} on={v => setFilter({ status: v })} />
       <Text style={[s.mu, { marginTop: 6 }]}>Not fed for</Text>
       <Chips opts={NOT_FED.map(notFedLabel)} v={notFedLabel(f.notFed)} on={v => setFilter({ notFed: NOT_FED.find(n => notFedLabel(n) === v) ?? 0 })} />
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
@@ -61,12 +66,11 @@ export default function Animals() {
       ListHeaderComponent={ready && rows.length ? <View style={{ marginTop: 12, marginBottom: 2 }} accessibilityLabel={`${sum.total}. ${sum.detail}`}>
         <Text style={s.mu}><Text style={{ color: C.ink, fontWeight: '700' }}>{sum.total}</Text>{sum.detail ? ` · ${sum.detail}` : ''}
           {!plan.isPro ? ` · ${plan.count} of ${plan.freeAnimals} on the free plan` : ''}</Text>
-        {f.status === 'Sold' ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
-            <Text style={{ color: C.ink, fontWeight: '700' }}>Showing sold animals</Text><Btn t="Back to my animals" onPress={() => setFilter({ status: OWNED })} /></View>
+        {f.status === 'Sold' || f.status === LOST_F ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
+            <Text style={{ color: C.ink, fontWeight: '700' }}>{f.status === 'Sold' ? 'Showing sold animals' : 'Showing animals that died or escaped'}</Text><Btn t="Back to my animals" onPress={() => setFilter({ status: OWNED })} /></View>
           : q.trim() || nActive ? <Text style={s.mu}>Showing {l.length} of {rows.length}</Text> : null}
-        {soldHidden > 0 && <View style={{ marginTop: 6, alignSelf: 'flex-start' }}><Btn t={`Sold animals (${soldHidden})`} onPress={() => setFilter({ status: 'Sold' })} /></View>}</View> : undefined}
-      ListFooterComponent={soldHidden > 0 ? <View style={{ marginTop: 10, marginBottom: 24 }}>
-        <Btn t={`Sold animals (${soldHidden})`} onPress={() => setFilter({ status: 'Sold' })} /></View> : undefined}
+        {goneBtns && <View style={{ marginTop: 6 }}>{goneBtns}</View>}</View> : undefined}
+      ListFooterComponent={goneBtns ? <View style={{ marginTop: 10, marginBottom: 24 }}>{goneBtns}</View> : undefined}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.ink} />}
       ListEmptyComponent={!ready || rows.length ? <Text style={[s.mu, { marginTop: 12 }]}>{!ready ? 'Loading your collection…' : 'No matches.'}</Text>
         : <EmptyState title="No animals yet" text="No animals yet. Tap + Add, or Bulk add to paste a list or import a CSV." />}

@@ -18,7 +18,7 @@ export type SaleRecord = {
 
 export function buildRecord(x: RecordInput, fmt: (d: string) => string, today: string): SaleRecord {
   const a = x.animal; const latin = speciesInfo(a.species)?.latin;
-  const ev = x.events.filter(e => e.kind !== 'in_shed').sort(newestFirst);
+  const ev = x.events.filter(e => e.kind !== 'in_shed' && e.kind !== 'clean').sort(newestFirst);
   const feeds = ev.filter(e => e.kind === 'feed' && e.ok !== null), lastFed = feeds.find(e => e.ok);
   const lastShed = ev.find(e => e.kind === 'shed'), lastW = ev.find(e => e.kind === 'weight' && e.grams != null);
   const sh = shedStats(ev);
