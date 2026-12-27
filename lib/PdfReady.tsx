@@ -8,6 +8,7 @@ export function PdfReady() {
   const [r, setR] = useState(pdfReady());
   useEffect(() => onPdfReady(setR), []);
   if (!r) return null;
+  const pdf = /\.pdf$/i.test(r.name);
   const share = () => {
     // Called straight from the tap, so iOS allows it.
     sharePdf(r.blob, r.name).then(ok => { if (!ok) downloadPdf(r.blob, r.name); setPdfReady(null); })
@@ -17,10 +18,10 @@ export function PdfReady() {
     <Modal transparent animationType="fade" onRequestClose={() => setPdfReady(null)}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }}>
         <View style={{ backgroundColor: C.bg, borderRadius: 14, padding: 20, gap: 12 }}>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>Your PDF is ready</Text>
+          <Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>{pdf ? 'Your PDF is ready' : 'Your file is ready'}</Text>
           <Text style={{ color: C.ink }}>{r.name}</Text>
-          <Text style={{ color: C.mu }}>Tap Share PDF, then choose Print, Save to Files, Mail or Messages.</Text>
-          <Btn t="Share PDF" solid onPress={share} />
+          <Text style={{ color: C.mu }}>{pdf ? 'Tap Share PDF, then choose Print, Save to Files, Mail or Messages.' : 'Tap Share file, then choose Save to Files, Mail or Messages.'}</Text>
+          <Btn t={pdf ? 'Share PDF' : 'Share file'} solid onPress={share} />
           <Btn t="Close" onPress={() => setPdfReady(null)} />
         </View>
       </View>
