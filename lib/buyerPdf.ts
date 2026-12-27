@@ -14,6 +14,7 @@ import { buildRecord, recordFileName, recordHtml, type SaleRecord } from './sale
 import { recordPdf } from './saleRecordPdf';
 import { deliverPdf } from './pdfShare';
 import type { Ev } from './history';
+import { grandparentsText, pedigree } from './lineage';
 
 export type BuyerDetails = { name: string; licence: string; expires?: string | null; address: string; day: string; price: string; includeNotes: boolean };
 
@@ -37,6 +38,7 @@ export async function makeBuyerPdf(ids: string[], morphs: Record<string, string>
     const cover = coverOf(st.animal_photos, id);
     recs.push(buildRecord({
       animal: a as any, morph: morphs[id], mother: name(a.mother_id), father: name(a.father_id), bredBySeller: !!a.pairing_id,
+      grandparents: grandparentsText(pedigree(st.animals as any[], a as any)),
       events: (st.events as unknown as Ev[]).filter(e => e.animal_id === id),
       seller: lic ? licenceLines(lic) : [], buyer, saleDate: b.day, price: b.price, includeNotes: b.includeNotes,
       photo: cover ? await coverImage(cover.path).catch(() => null) : null,

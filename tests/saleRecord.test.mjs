@@ -31,6 +31,8 @@ ok(!empty.facts.some(f => ['Genes', 'Parents', 'Price'].includes(f[0])) && empty
 const html = R.recordHtml({ ...r, name: 'A<b>' });
 ok(html.includes('A&lt;b&gt;') && !html.includes('A<b>'), 'HTML escapes text');
 ok((html.match(/class="blank"/g) || []).length === 6, 'blank buyer lines (name, licence, licence expiry, address, 2 signatures)', (html.match(/class="blank"/g) || []).length);
+{ const g = R.buildRecord({ ...base, mother: 'MUM', father: 'DAD', grandparents: "Mother's side: GM × GF" }, fmt, '2026-12-22');
+  ok(g.facts.some(([k, v]) => k === 'Grandparents' && v === "Mother's side: GM × GF") && !R.buildRecord(base, fmt, '2026-12-22').facts.some(([k]) => k === 'Grandparents'), 'grandparents line only when known'); }
 // PDF
 const pdf = Buffer.from(await P.recordPdf(r).arrayBuffer()), txt = pdf.toString('latin1');
 ok(txt.startsWith('%PDF-'), 'is a PDF');

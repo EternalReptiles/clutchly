@@ -117,6 +117,7 @@ export default function Overview() {
               <Text style={{ color: C.ink }}>{`${pairName(it.female, it.male)}: ${it.kind === 'hatch' ? 'estimated hatch' : it.kind === 'prelay' ? 'pre-lay shed expected' : words(speciesInfo(it.female?.species).repro).est}`}</Text></Pressable>)}
       </View>)}</Card>
       {o.later.map(x => <Text key={x.text} style={[s.mu, { marginTop: 4 }]}>{x.text} on {fmt(x.date)} (in {diffDays(x.date, t)} days)</Text>)}
+      <View style={{ marginTop: 8 }}><Btn t="Open calendar" onPress={() => r.push('/calendar')} /></View>
 
       <Section t="Last 7 days" />
       <Text style={s.mu}>{`${o.last7.fed} fed · ${o.last7.refused} refused · ${o.last7.sheds} ${o.last7.sheds === 1 ? 'shed' : 'sheds'} · ${o.last7.weights} ${o.last7.weights === 1 ? 'weight' : 'weights'}`}</Text>
