@@ -30,7 +30,7 @@ const empty = R.buildRecord({ ...base, events: [], morph: undefined, mother: und
 ok(!empty.facts.some(f => ['Genes', 'Parents', 'Price'].includes(f[0])) && empty.summary.length === 0 && empty.history.length === 0, 'empty fields left out');
 const html = R.recordHtml({ ...r, name: 'A<b>' });
 ok(html.includes('A&lt;b&gt;') && !html.includes('A<b>'), 'HTML escapes text');
-ok((html.match(/class="blank"/g) || []).length === 5, 'blank buyer lines (name, licence, address, 2 signatures)');
+ok((html.match(/class="blank"/g) || []).length === 6, 'blank buyer lines (name, licence, licence expiry, address, 2 signatures)', (html.match(/class="blank"/g) || []).length);
 // PDF
 const pdf = Buffer.from(await P.recordPdf(r).arrayBuffer()), txt = pdf.toString('latin1');
 ok(txt.startsWith('%PDF-'), 'is a PDF');

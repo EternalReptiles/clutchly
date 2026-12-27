@@ -16,7 +16,7 @@ export async function buildExport() {
   const u = auth.session?.user;
   const own = (t: string, cols: string) => supabase.from(t).select(cols).then(r => r.data ?? [], () => []);
   const [ns, urls, licence, handovers, sales, expenses, health, food, waitlist] = await Promise.all([
-    supabase.from('notification_settings').select('feed_due,lay_soon,pairing_soon,email_buyers,notify_hour,timezone').maybeSingle().then(r => r.data, () => null),
+    supabase.from('notification_settings').select('feed_due,lay_soon,pairing_soon,care_due,email_buyers,notify_hour,timezone').maybeSingle().then(r => r.data, () => null),
     st.animal_photos.length ? supabase.storage.from('animal-photos').createSignedUrls(st.animal_photos.map(p => p.path), 7 * 24 * 3600).then(r => r.data ?? [], () => []) : Promise.resolve([]),
     supabase.from('licences').select('full_name,licence_no,region,licence_class,expires,address,phone').maybeSingle().then(r => r.data, () => null),
     supabase.from('transfers').select('code,animal_name,species,from_name,created_at,accepted_at,seller_licence,buyer_licence,seller_id,accepted_by')
