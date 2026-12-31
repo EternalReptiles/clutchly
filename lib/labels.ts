@@ -53,7 +53,9 @@ export function paginate<T>(items: T[], layout: Layout, skip = 0): (T | null)[][
 export function labelMetrics(L: Layout) {
   const pad = 2, qr = Math.min(L.label.h - 2 * pad, L.label.w * 0.4);
   // Text gets what the QR code leaves. These are the largest sizes; labelText makes long text smaller so it fits.
-  const textMm = L.label.w - qr - 2 * pad - 2, base = Math.min(L.label.h < 33 ? 11 : 12, textMm / 2.4), small = L.label.h < 33 ? 7 : 8;
+  // Long labels (90 x 29 mm) have room beside the QR code for larger, easier-to-read text.
+  const textMm = L.label.w - qr - 2 * pad - 2, wide = textMm >= 45 && L.label.h < 33;
+  const base = Math.min(wide ? 15 : L.label.h < 33 ? 11 : 12, textMm / 2.4), small = wide ? 10 : L.label.h < 33 ? 7 : 8;
   return { pad, qr, textMm, base, small };
 }
 
