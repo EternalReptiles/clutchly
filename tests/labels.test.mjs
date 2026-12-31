@@ -19,6 +19,8 @@ const sk = Lb.paginate([1, 2], L21, 5); ok(sk[0].length === 7 && sk[0].slice(0, 
 ok(Lb.paginate([1], L21, 99)[0].length === 21, 'skip is capped so at least one label prints on the first sheet');
 ok(Lb.paginate([1, 2], Lb.layoutOf('roll-62x29')).length === 2, 'label printer: one per page');
 ok(Lb.layoutOf('nope').key === 'a4-21', 'unknown layout falls back to A4');
+{ const W = Lb.layoutOf('roll-90x29'), m = Lb.labelMetrics(W);
+  ok(W.key === 'roll-90x29' && W.page.w === 90 && W.page.h === 29 && m.qr === 25 && m.textMm > 55, '90 x 29 mm: landscape, 25 mm QR, wide text', { qr: m.qr, textMm: m.textMm }); }
 for (const L of Lb.LAYOUTS) {
   const right = L.left + L.cols * L.label.w + (L.cols - 1) * L.gapX, bottom = L.top + L.rows * L.label.h + (L.rows - 1) * L.gapY;
   ok(right <= L.page.w + 0.01 && bottom <= L.page.h + 0.01, `${L.key}: labels fit on the page`, { right, bottom });

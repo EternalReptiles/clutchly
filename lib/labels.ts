@@ -12,6 +12,8 @@ export const LAYOUTS: Layout[] = [
   { key: 'a4-21', name: 'A4 sheet, 21 labels (63.5 × 38.1 mm, e.g. Avery L7160)', page: { w: 210, h: 297 }, label: { w: 63.5, h: 38.1 }, cols: 3, rows: 7, top: 15.15, left: 7.25, gapX: 2.54, gapY: 0 },
   { key: 'a4-14', name: 'A4 sheet, 14 labels (99.1 × 38.1 mm, e.g. Avery L7163)', page: { w: 210, h: 297 }, label: { w: 99.1, h: 38.1 }, cols: 2, rows: 7, top: 15.15, left: 4.65, gapX: 2.5, gapY: 0 },
   { key: 'roll-62x29', name: 'Label printer, 62 × 29 mm (e.g. Brother DK-11209)', page: { w: 62, h: 29 }, label: { w: 62, h: 29 }, cols: 1, rows: 1, top: 0, left: 0, gapX: 0, gapY: 0 },
+  // Long thin roll labels (29 mm wide, 90 mm long): printed landscape, QR code at the left. The QL-800 ships with these.
+  { key: 'roll-90x29', name: 'Label printer, 90 × 29 mm (e.g. Brother DK-11201)', page: { w: 90, h: 29 }, label: { w: 90, h: 29 }, cols: 1, rows: 1, top: 0, left: 0, gapX: 0, gapY: 0 },
   { key: 'roll-57x32', name: 'Label printer, 57 × 32 mm (e.g. Dymo 11354)', page: { w: 57, h: 32 }, label: { w: 57, h: 32 }, cols: 1, rows: 1, top: 0, left: 0, gapX: 0, gapY: 0 },
 ];
 export const layoutOf = (key: string) => LAYOUTS.find(l => l.key === key) ?? LAYOUTS[0];
