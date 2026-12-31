@@ -1,7 +1,12 @@
 // Getting a PDF to the user in the web app. Added to an iPhone's home screen, the web app can't print or download
 // (iOS ignores both there), but it can open the share sheet with the file, which has Print, Save to Files and Mail.
-/** True in the web app added to the home screen (iOS standalone mode). */
-export const inHomeScreenApp = () => typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true);
+/** A phone or tablet (iPhone, iPad, Android): iPadOS reports itself as a Mac, so a touch Mac counts too. */
+export const isMobileDevice = () => typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints ?? 0) > 1));
+/** Clutchly added to a phone's home screen, where the browser's print doesn't work: labels and PDFs go to the share
+ *  sheet instead. An app installed on a computer (Chrome / Edge "Install app") prints and downloads as normal. */
+export const inHomeScreenApp = () => typeof window !== 'undefined' && isMobileDevice() &&
+  (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true);
 /** The share sheet with the PDF; false if this browser can't share files. */
 export async function sharePdf(blob: Blob, name: string) {
   const file = new File([blob], name, { type: blob.type || 'application/pdf' }); const nav = navigator as any;
